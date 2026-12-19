@@ -1,0 +1,15 @@
+<section id="trap">
+<h2 class="title">The specified power split cannot be decoded by SIC</h2>
+<div class="row">
+<img class="fig" src="/_blob/d15520dcc15659035ea0b1c127abcf60" alt="256-QAM clouds around two 64-QAM points: separate at alpha1 = 0.9844, overlapping at alpha1 = 0.8" style="width:1120px; height:494px">
+<div class="side">
+<p class="stat">α₁ = 0.8</p>
+<p>Spec example: User 2’s cloud crosses User 1’s decision lines, so SIC errs even with no noise.</p>
+<p class="stat">α₁ &gt; 0.9823</p>
+<p>Needed for SIC to work at all.</p>
+<p class="stat">α₁* = 0.9844</p>
+<p>Our design: a uniform 16384-QAM grid, the largest minimum distance.</p>
+</div>
+</div>
+<aside>Per rail, User 1’s thresholds sit √(α₁/42) from each level; User 2’s cloud has half-width 15·√(α₂/170). Separability needs α₁/α₂ &gt; 55.6. At α₁* the gap between clouds equals the spacing inside a cloud. The price: User 2 gets only 1.56 % of the power, so curves run to 60 dB. Both splits are simulated throughout.</aside>
+</section>

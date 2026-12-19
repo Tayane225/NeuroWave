@@ -1,0 +1,10 @@
+<section id="training">
+<h2 class="title">AxisNet learns in one epoch; plain MLPs never do</h2>
+<img class="fig" src="/_blob/6a3f446f8d67df78fd0a0ca177ba300e" alt="Validation loss and validation BER per epoch for four models" style="width:1560px; height:466px">
+<div class="cards">
+<div class="card" style="--i:0"><p><b>AxisNet</b>: validation loss 4.20 after epoch 1, 4.14 at the end; no overfitting.</p></div>
+<div class="card" style="--i:1"><p><b>No Fourier features</b>: still improving at epoch 20 (4.36).</p></div>
+<div class="card" style="--i:2"><p><b>Plain MLPs</b>: User 2 stalls at 0.48 (2×64) and 0.34 (3×256).</p></div>
+</div>
+<aside>Checkpoint first, as the specification asks: on QPSK + QPSK both the 2×64 MLP and AxisNet converge to the MAP bound. A 25× larger plain MLP still fails, so the cause is spectral bias, not capacity.</aside>
+</section>

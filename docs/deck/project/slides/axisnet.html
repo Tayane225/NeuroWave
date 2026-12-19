@@ -1,0 +1,11 @@
+<section id="axisnet">
+<p class="eyebrow">THE PROPOSED DETECTOR</p>
+<h2 class="title">NeuroWave AxisNet adds three ideas to Option A</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="num">1</p><h3>One network per rail</h3><p>I and Q carry separate bits, so one shared sub-network handles both rails: 128 intervals instead of 16384 cells, and two examples per symbol.</p></div>
+<div class="card" style="--i:1"><p class="num">2</p><h3>Fourier features</h3><p>User 2’s bits flip every ~0.02 along a rail. Learnable sin/cos features overcome the spectral bias that stalls plain MLPs.</p></div>
+<div class="card" style="--i:2"><p class="num">3</p><h3>SNR conditioning</h3><p>Residual blocks scaled and shifted by the effective SNR (FiLM), so the posteriors sharpen as noise shrinks.</p></div>
+</div>
+<p class="lead">59 k parameters · 14 bit outputs · 10⁶ simulated symbols over 0–60 dB · 80 / 10 / 10 split</p>
+<aside>Also built, per the specification: the 2×64 MLP (Option A as written), a 3×256 MLP, AxisNet without Fourier features, DeepSIC (Option B: 64-class net, cancellation, 256-class net) and a no-CSI MLP. Adam, cosine learning-rate decay, early stopping on validation loss.</aside>
+</section>

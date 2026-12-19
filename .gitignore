@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+logs/
+results/quick/
+figures/quick/
+*.egg-info/
+models/quick/
+# Visual Laboratory platform + frontend
+platform_data/
+frontend/node_modules/
+frontend/dist/
+.pytest_cache/
+
+frontend/*.tsbuildinfo

@@ -1,0 +1,12 @@
+<section id="robust">
+<h2 class="title">Robustness and cost</h2>
+<table class="data">
+<tr><th style="width:34%">Test</th><th style="width:66%">Result</th></tr>
+<tr><td>Trained on 20–30 dB only</td><td>Fine up to 35 dB, then BER rises with SNR: 180× worse at 60 dB</td></tr>
+<tr><td>Rayleigh-trained, Rician-tested (K = 10 dB)</td><td>Stays on the MAP curve</td></tr>
+<tr><td>Least-squares CSI from one pilot</td><td>All detectors lose the same ~3 dB; retraining on estimates gains nothing</td></tr>
+<tr><td>CPU latency, one core</td><td>SIC 0.9 µs · MAP 22 µs · AxisNet 31 µs per symbol</td></tr>
+</table>
+<p class="lead">Cover the whole SNR range in training. On a CPU the network buys accuracy, not speed.</p>
+<aside>Latency is best of 7 runs, batch of 200 k symbols, Intel i5-7200U. AxisNet costs 114 k multiply-accumulates per symbol; it could be distilled into a ~1.8 MB lookup table for O(1) detection.</aside>
+</section>

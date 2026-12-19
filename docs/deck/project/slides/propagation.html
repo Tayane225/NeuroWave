@@ -1,0 +1,12 @@
+<section id="propagation">
+<h2 class="title">Error propagation decides User 2’s fate</h2>
+<table class="data">
+<tr><th style="width:16%">Power split</th><th style="width:10%">SNR</th><th style="width:22%">First SIC stage wrong</th><th style="width:22%">User 2 errors caused by it</th><th style="width:30%">User 2 BER: SIC vs perfect cancellation</th></tr>
+<tr><td>α₁ = 0.9844</td><td>40 dB</td><td>4.4 %</td><td>14 %</td><td>9.1e-2 vs 8.5e-2</td></tr>
+<tr><td>α₁ = 0.9844</td><td>60 dB</td><td>0.07 %</td><td>12 %</td><td>1.44e-3 vs 1.34e-3</td></tr>
+<tr><td>α₁ = 0.8</td><td>40 dB</td><td>88 %</td><td>100 %</td><td>0.334 vs 0.011</td></tr>
+<tr><td>α₁ = 0.8</td><td>60 dB</td><td>88 %</td><td>100 %</td><td>0.328 vs 0.0001</td></tr>
+</table>
+<p class="lead">With α₁*, propagation costs User 2 about 0.3 dB. With α₁ = 0.8 it causes every one of User 2’s errors: the regime where a learned detector can help.</p>
+<aside>When a wrong User-1 symbol is cancelled, User 2’s BER jumps to 0.23–0.50. Genie-aided cancellation uses the true s₁ on the same samples.</aside>
+</section>

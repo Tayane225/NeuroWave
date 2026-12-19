@@ -1,0 +1,113 @@
+{
+  "modulation": {
+    "QPSK": {
+      "exact_mean_energy": 1.0,
+      "empirical_mean_energy": 1.0,
+      "roundtrip_bit_errors": 0,
+      "gray_neighbour_pairs": 4,
+      "gray_max_hamming_between_neighbours": 1
+    },
+    "16-QAM": {
+      "exact_mean_energy": 1.0,
+      "empirical_mean_energy": 1.0003184,
+      "roundtrip_bit_errors": 0,
+      "gray_neighbour_pairs": 24,
+      "gray_max_hamming_between_neighbours": 1
+    },
+    "64-QAM": {
+      "exact_mean_energy": 1.0000000000000002,
+      "empirical_mean_energy": 0.9997727619047622,
+      "roundtrip_bit_errors": 0,
+      "gray_neighbour_pairs": 112,
+      "gray_max_hamming_between_neighbours": 1
+    },
+    "256-QAM": {
+      "exact_mean_energy": 0.9999999999999998,
+      "empirical_mean_energy": 0.9993389176470586,
+      "roundtrip_bit_errors": 0,
+      "gray_neighbour_pairs": 480,
+      "gray_max_hamming_between_neighbours": 1
+    }
+  },
+  "superposition": {
+    "main": {
+      "config": "U1 64-QAM (a1=0.9844) + U2 256-QAM (a2=0.0156)",
+      "exact_E|x|^2": 1.0,
+      "empirical_E|x|^2": 1.0000617066471342,
+      "empirical_E|sqrt(a1P)s1|^2": 0.9846282219373742,
+      "empirical_E|sqrt(a2P)s2|^2": 0.015562275773667842,
+      "empirical_cross_correlation": 0.0009303048101433801,
+      "alpha1": 0.98443508514924,
+      "alpha2": 0.015564914850759948,
+      "separability_alpha1": 0.9823284823284824,
+      "uniform_grid_alpha1": 0.98443508514924,
+      "sic_guard_margin": 0.009568611323046206,
+      "sic_separable": true,
+      "composite_min_distance": 0.0191372226460923,
+      "user1_min_distance_scaled": 0.3061955623374802,
+      "user2_min_distance_scaled": 0.01913722264609252
+    },
+    "spec": {
+      "config": "U1 64-QAM (a1=0.8000) + U2 256-QAM (a2=0.2000)",
+      "exact_E|x|^2": 1.0,
+      "empirical_E|x|^2": 0.9984292067353644,
+      "empirical_E|sqrt(a1P)s1|^2": 0.7987932952380954,
+      "empirical_E|sqrt(a2P)s2|^2": 0.20014863999999993,
+      "empirical_cross_correlation": 0.0008780049322551814,
+      "alpha1": 0.8,
+      "alpha2": 0.19999999999999996,
+      "separability_alpha1": 0.9823284823284824,
+      "uniform_grid_alpha1": 0.98443508514924,
+      "sic_guard_margin": -0.3764826435590555,
+      "sic_separable": false,
+      "composite_min_distance": 0.001628487508927412,
+      "user1_min_distance_scaled": 0.2760262237369417,
+      "user2_min_distance_scaled": 0.06859943405700351
+    },
+    "qpsk": {
+      "config": "U1 QPSK (a1=0.8000) + U2 QPSK (a2=0.2000)",
+      "exact_E|x|^2": 0.9999999999999996,
+      "empirical_E|x|^2": 0.9997871999999998,
+      "empirical_E|sqrt(a1P)s1|^2": 0.8000000000000003,
+      "empirical_E|sqrt(a2P)s2|^2": 0.19999999999999987,
+      "empirical_cross_correlation": 0.0007844743462982073,
+      "alpha1": 0.8,
+      "alpha2": 0.19999999999999996,
+      "separability_alpha1": 0.5,
+      "uniform_grid_alpha1": 0.8,
+      "sic_guard_margin": 0.31622776601683794,
+      "sic_separable": true,
+      "composite_min_distance": 0.6324555320336755,
+      "user1_min_distance_scaled": 1.2649110640673515,
+      "user2_min_distance_scaled": 0.6324555320336757
+    }
+  },
+  "channel": {
+    "0 dB": {
+      "target_sigma2": 1.0,
+      "empirical_sigma2": 0.9985555150702244,
+      "E|h|^2": 0.9987255657930593,
+      "P(|h|^2<0.1) (theory 0.0952)": 0.095301,
+      "empirical_receive_SNR_dB": -0.004808507295078326
+    },
+    "20 dB": {
+      "target_sigma2": 0.01,
+      "empirical_sigma2": 0.009997418931289291,
+      "E|h|^2": 0.9991979443073266,
+      "P(|h|^2<0.1) (theory 0.0952)": 0.096022,
+      "empirical_receive_SNR_dB": 19.989696406618542
+    },
+    "40 dB": {
+      "target_sigma2": 0.0001,
+      "empirical_sigma2": 9.99435597455332e-05,
+      "E|h|^2": 0.9998243835718386,
+      "P(|h|^2<0.1) (theory 0.0952)": 0.095513,
+      "empirical_receive_SNR_dB": 39.99884937019864
+    }
+  },
+  "geometry": {
+    "alpha_sep": 0.9823284823284824,
+    "alpha_uniform": 0.98443508514924,
+    "ink": "#52514e"
+  }
+}

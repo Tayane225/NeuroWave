@@ -1,0 +1,12 @@
+<section id="ablation">
+<h2 class="title">What makes the learned detector work</h2>
+<div class="row">
+<img class="fig" src="/_blob/7a52abafb413f00243fe4aee56c59bd5" alt="Ablation BER curves: no-CSI at chance, plain MLPs fail on User 2, AxisNet without Fourier slightly worse than AxisNet" style="width:1180px; height:585px">
+<div class="side" style="--i:1">
+<p><b>1. CSI at the input.</b> Without it: BER 0.43 / 0.50.</p>
+<p><b>2. Rail decomposition.</b> A 136 k-parameter plain MLP leaves User 2 at 0.21.</p>
+<p><b>3. Fourier features.</b> The last 0.6 dB on User 2, and over 10× faster training.</p>
+</div>
+</div>
+<aside>All at α₁* = 0.9844, same symbols for every detector. Width alone does not substitute for structure.</aside>
+</section>

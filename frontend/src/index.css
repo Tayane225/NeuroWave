@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef2f5;
+  --ink: #14202b;
+  --ink-2: #54626e;
+  --line: #d7dee5;
+  --accent: #0e7c86;
+  --accent-2: #d97706;
+  --ok: #15803d;
+  --warn: #b45309;
+  --err: #b91c1c;
+  --chart-grid: #e2e8f0;
+}
+
+.dark {
+  --bg: #0b1118;
+  --surface: #111a24;
+  --surface-2: #18242f;
+  --ink: #e6edf3;
+  --ink-2: #93a5b5;
+  --line: #243444;
+  --accent: #2dd4bf;
+  --accent-2: #f59e0b;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --err: #f87171;
+  --chart-grid: #22303f;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
+
+.nw-surface { background: var(--surface); border: 1px solid var(--line); }
+.nw-surface2 { background: var(--surface-2); }
+.nw-line { border-color: var(--line); }
+.nw-ink2 { color: var(--ink-2); }
+.nw-accent { color: var(--accent); }
+
+input[type="range"] { accent-color: var(--accent); }
+select, input[type="number"], input[type="text"] {
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
+  border-radius: 0.375rem; padding: 0.3rem 0.5rem; font-size: 0.8125rem; width: 100%;
+}
+select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+.react-flow__node-nw { background: transparent; border: none; box-shadow: none; width: 176px; }
+.react-flow__handle { width: 9px; height: 9px; background: var(--accent); border: 2px solid var(--surface); }
+.react-flow__edge-path { stroke: var(--accent); }
+.dark .react-flow__controls button { background: var(--surface); fill: var(--ink); border-color: var(--line); }
+.dark .react-flow__minimap { background: var(--surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

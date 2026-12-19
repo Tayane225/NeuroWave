@@ -1,0 +1,132 @@
+{
+  "main": [
+    {
+      "snr_db": 0.0,
+      "P(s1 wrong at Rx2)": 0.9295725,
+      "BER2 | s1 correct": 0.49068190692556174,
+      "BER2 | s1 wrong": 0.4965081394942299,
+      "share of U2 errors caused by propagation": 0.93034135783455,
+      "BER2 SIC": 0.4960978125,
+      "BER2 genie SIC": 0.490355
+    },
+    {
+      "snr_db": 10.0,
+      "P(s1 wrong at Rx2)": 0.7487975,
+      "BER2 | s1 correct": 0.4732760422368408,
+      "BER2 | s1 wrong": 0.49938735105285476,
+      "share of U2 errors caused by propagation": 0.7587635141561777,
+      "BER2 SIC": 0.492828125,
+      "BER2 genie SIC": 0.4665740625
+    },
+    {
+      "snr_db": 20.0,
+      "P(s1 wrong at Rx2)": 0.4004,
+      "BER2 | s1 correct": 0.39105914359573046,
+      "BER2 | s1 wrong": 0.4972847465034965,
+      "share of U2 errors caused by propagation": 0.4592171209389014,
+      "BER2 SIC": 0.433591875,
+      "BER2 genie SIC": 0.3892946875
+    },
+    {
+      "snr_db": 30.0,
+      "P(s1 wrong at Rx2)": 0.1546475,
+      "BER2 | s1 correct": 0.23764014124285432,
+      "BER2 | s1 wrong": 0.4007662587497373,
+      "share of U2 errors caused by propagation": 0.23577495764852735,
+      "BER2 SIC": 0.2628671875,
+      "BER2 genie SIC": 0.2402575
+    },
+    {
+      "snr_db": 40.0,
+      "P(s1 wrong at Rx2)": 0.0444475,
+      "BER2 | s1 correct": 0.0820745720407827,
+      "BER2 | s1 wrong": 0.2804150964621182,
+      "share of U2 errors caused by propagation": 0.13712957582800697,
+      "BER2 SIC": 0.0908903125,
+      "BER2 genie SIC": 0.0846434375
+    },
+    {
+      "snr_db": 50.0,
+      "P(s1 wrong at Rx2)": 0.0065425,
+      "BER2 | s1 correct": 0.012679203690142759,
+      "BER2 | s1 wrong": 0.24140236912495225,
+      "share of U2 errors caused by propagation": 0.11141484061549314,
+      "BER2 SIC": 0.014175625,
+      "BER2 genie SIC": 0.013275625
+    },
+    {
+      "snr_db": 60.0,
+      "P(s1 wrong at Rx2)": 0.000735,
+      "BER2 | s1 correct": 0.001269683217164616,
+      "BER2 | s1 wrong": 0.23256802721088435,
+      "share of U2 errors caused by propagation": 0.11873236379422618,
+      "BER2 SIC": 0.0014396875,
+      "BER2 genie SIC": 0.001339375
+    }
+  ],
+  "spec": [
+    {
+      "snr_db": 0.0,
+      "P(s1 wrong at Rx2)": 0.9450775,
+      "BER2 | s1 correct": 0.4693033365196413,
+      "BER2 | s1 wrong": 0.48211357005113337,
+      "share of U2 errors caused by propagation": 0.9464587098315366,
+      "BER2 SIC": 0.48141,
+      "BER2 genie SIC": 0.461865625
+    },
+    {
+      "snr_db": 10.0,
+      "P(s1 wrong at Rx2)": 0.89957,
+      "BER2 | s1 correct": 0.3901567011849049,
+      "BER2 | s1 wrong": 0.4811493269006303,
+      "share of U2 errors caused by propagation": 0.9169861662368788,
+      "BER2 SIC": 0.4720109375,
+      "BER2 genie SIC": 0.376390625
+    },
+    {
+      "snr_db": 20.0,
+      "P(s1 wrong at Rx2)": 0.8838525,
+      "BER2 | s1 correct": 0.2314809832325276,
+      "BER2 | s1 wrong": 0.4652310481669736,
+      "share of U2 errors caused by propagation": 0.9386280094816819,
+      "BER2 SIC": 0.4380815625,
+      "BER2 genie SIC": 0.2213134375
+    },
+    {
+      "snr_db": 30.0,
+      "P(s1 wrong at Rx2)": 0.881125,
+      "BER2 | s1 correct": 0.07387749737118822,
+      "BER2 | s1 wrong": 0.40701305149666617,
+      "share of U2 errors caused by propagation": 0.9760971390224008,
+      "BER2 SIC": 0.3674115625,
+      "BER2 genie SIC": 0.0719584375
+    },
+    {
+      "snr_db": 40.0,
+      "P(s1 wrong at Rx2)": 0.88239,
+      "BER2 | s1 correct": 0.010724003060964203,
+      "BER2 | s1 wrong": 0.3774011491517356,
+      "share of U2 errors caused by propagation": 0.9962269230913054,
+      "BER2 SIC": 0.33427625,
+      "BER2 genie SIC": 0.0105609375
+    },
+    {
+      "snr_db": 50.0,
+      "P(s1 wrong at Rx2)": 0.8809,
+      "BER2 | s1 correct": 0.0012646935348446684,
+      "BER2 | s1 wrong": 0.3727569105460325,
+      "share of U2 errors caused by propagation": 0.9995414934187183,
+      "BER2 SIC": 0.3285121875,
+      "BER2 genie SIC": 0.0011290625
+    },
+    {
+      "snr_db": 60.0,
+      "P(s1 wrong at Rx2)": 0.8811275,
+      "BER2 | s1 correct": 0.00011304128372836443,
+      "BER2 | s1 wrong": 0.3722276288051389,
+      "share of U2 errors caused by propagation": 0.9999590311925067,
+      "BER2 SIC": 0.3279934375,
+      "BER2 genie SIC": 0.0001109375
+    }
+  ]
+}

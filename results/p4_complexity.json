@@ -1,0 +1,86 @@
+{
+  "threads": 1,
+  "rows": [
+    {
+      "detector": "SIC",
+      "params": 0,
+      "macs": 4,
+      "transcendental": 0,
+      "comparisons": 14,
+      "latency_us": 0.9154130000024452,
+      "formula": "2 rails x (log2 L1 + log2 L2) comparisons + cancellation"
+    },
+    {
+      "detector": "Joint ML",
+      "params": 0,
+      "macs": 0,
+      "transcendental": 0,
+      "comparisons": 14,
+      "latency_us": 0.7361705000039365,
+      "formula": "2 rails x log2(L1 L2) comparisons (sorted thresholds)"
+    },
+    {
+      "detector": "Bitwise MAP",
+      "params": 0,
+      "macs": 4352,
+      "transcendental": 256,
+      "comparisons": 0,
+      "latency_us": 21.541080000006332,
+      "formula": "2 rails x (L1 L2 metrics + exp + 2 (L1 L2) x (m1+m2) sums)"
+    },
+    {
+      "detector": "NeuroWave AxisNet",
+      "params": 58551,
+      "macs": 114432,
+      "transcendental": 96,
+      "comparisons": 0,
+      "latency_us": 31.27663700000994,
+      "formula": "Rail-shared network, learnable Fourier features, SNR-FiLM residual blocks"
+    },
+    {
+      "detector": "DeepSIC (Option B)",
+      "params": 157888,
+      "macs": 156800,
+      "transcendental": 0,
+      "comparisons": 0,
+      "latency_us": 22.04499550000037,
+      "formula": "Specification Option B: 64-way stage-1 net, cancellation, 256-way stage-2 net"
+    },
+    {
+      "detector": "DNN-MLP 2x64 (spec)",
+      "params": 5326,
+      "macs": 5184,
+      "transcendental": 0,
+      "comparisons": 0,
+      "latency_us": 1.0023574999831908,
+      "formula": "Specification Option A: [Re z, Im z, SNR] -> Dense(64,ReLU) x2 -> 14 sigmoid"
+    },
+    {
+      "detector": "DNN-MLP 3x256",
+      "params": 136206,
+      "macs": 135424,
+      "transcendental": 0,
+      "comparisons": 0,
+      "latency_us": 8.863905500002147,
+      "formula": "Wider/deeper plain MLP, same inputs/outputs (capacity ablation)"
+    },
+    {
+      "detector": "AxisNet w/o Fourier",
+      "params": 52359,
+      "macs": 102144,
+      "transcendental": 0,
+      "comparisons": 0,
+      "latency_us": 24.511720999998943,
+      "formula": "AxisNet ablation without the Fourier-feature embedding"
+    },
+    {
+      "detector": "DNN no-CSI",
+      "params": 35214,
+      "macs": 34816,
+      "transcendental": 0,
+      "comparisons": 0,
+      "latency_us": 3.4224245000041265,
+      "formula": "Literal spec reading: input [Re y, Im y] only, h never given (ablation)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<section id="learning" class="dark">
+<p class="eyebrow">PART 3 · DEEP-LEARNING DETECTOR</p>
+<h2 class="title">Training a detector means approximating MAP</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="num">BCE → MAP</p><h3>The bar to beat</h3><p>Cross-entropy on the 14 bits is minimised by the true bit posteriors, so a perfect network is the bit-wise MAP detector. Nothing symbol-by-symbol can do better.</p></div>
+<div class="card" style="--i:1"><p class="num">50 / 50</p><h3>No CSI, no detection</h3><p>With random h per symbol, y | x ~ CN(0, |x|² + σ²) depends only on |x|. Every sign bit is a coin flip.</p></div>
+<div class="card" style="--i:2"><p class="num">z = y/h</p><h3>Same knowledge as SIC</h3><p>The network gets the equalised sample and the effective SNR |h|²/σ², exactly what the SIC receiver uses.</p></div>
+</div>
+<aside>The specification hoped the network would learn the channel implicitly from y alone. That needs pilots in a block-fading frame; with a fresh h per symbol it is impossible, which a test and the no-CSI ablation both confirm.</aside>
+</section>

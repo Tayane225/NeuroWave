@@ -1,0 +1,12 @@
+<section id="validated">
+<h2 class="title">The SIC baseline matches exact theory</h2>
+<div class="row">
+<img class="fig" src="/_blob/49af0609c13d4bd6eacfd23c52820ab2" alt="SIC and joint ML BER versus SNR for both users at alpha1 = 0.9844, with exact theory curves" style="width:1180px; height:559px">
+<div class="side" style="--i:1">
+<p><b>Monte Carlo lies on the exact curves</b> for SIC, joint ML and single-user QAM.</p>
+<p><b>SIC = joint ML</b> on every sample at α₁*: same decisions, proved and tested.</p>
+<p><b>User 2 sits ~18 dB right</b> of plain 256-QAM: it gets 1.56 % of the power.</p>
+</div>
+</div>
+<aside>Part 2. Exact BER: every error event is an interval of Gaussian rail noise, averaged over Rayleigh fading numerically. 65 automated tests cover the specification’s checkpoints. SIC pseudocode fix: the slicer must divide by √α₁, which the specification omits.</aside>
+</section>

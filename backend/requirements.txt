@@ -1,0 +1,6 @@
+# NeuroWave Visual Laboratory backend (FastAPI service layer).
+# The simulation/ML engine itself only needs the repo-root requirements.txt.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+SQLAlchemy>=2.0
+pydantic>=2.6
