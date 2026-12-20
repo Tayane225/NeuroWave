@@ -30,6 +30,7 @@ from neurowave.utils import FIGURES, RESULTS, make_logger, save_json  # noqa: E4
 
 
 def single_user_validation(n, rng, log):
+    """Single-user QAM Monte Carlo vs exact theory (AWGN and Rayleigh)."""
     out = {}
     series = []
     for j, order in enumerate((64, 256)):
@@ -61,6 +62,7 @@ def single_user_validation(n, rng, log):
 
 
 def theory_curves(cfg, snr_fine):
+    """Exact SIC / joint-ML / perfect-SIC BER curves on a fine SNR grid."""
     s1, s2 = rayleigh_curve(lambda g: noma_sic_ber(cfg, g), snr_fine)
     j1, j2 = rayleigh_curve(lambda g: noma_joint_ml_ber(cfg, g), snr_fine)
     p2 = rayleigh_curve(lambda g: noma_perfect_sic_user2_ber(cfg, g), snr_fine)
@@ -96,6 +98,7 @@ def error_propagation(cfg, snrs, n, rng):
 
 
 def main(argv=None):
+    """CLI entry point: Part-2 validation, SIC baselines and error propagation."""
     p = argparse.ArgumentParser()
     p.add_argument("--quick", action="store_true")
     args = p.parse_args(argv)

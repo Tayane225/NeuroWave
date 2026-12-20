@@ -1,3 +1,7 @@
+// Channel Laboratory workspace: conceptual link diagram plus measured
+// amplitude/phase distributions, gain-over-time, effective SNR and SINR
+// from the last live run, with a genuinely re-run AWGN-only comparison.
+
 import { useMemo, useState } from 'react';
 import { api } from '../api/client';
 import PlotlyChart from '../components/PlotlyChart';

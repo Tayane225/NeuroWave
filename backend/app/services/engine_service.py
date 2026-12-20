@@ -52,6 +52,7 @@ def to_jsonable(obj):
 
 # ------------------------------------------------------------------ validation
 def validate_config(cfg_in: SimulationConfigIn) -> dict:
+    """Validate a configuration; attach allocation geometry and warnings (engine-computed)."""
     cfg = cfg_in.to_config()
     system = NomaDownlink(cfg)
     report = to_jsonable(allocation_report(cfg))
@@ -130,6 +131,7 @@ def validate_config(cfg_in: SimulationConfigIn) -> dict:
 
 # ------------------------------------------------------------------ detectors
 def _resolve_checkpoint(det_id: str) -> Path:
+    """Resolve a dl:<scenario>/<name> detector id to a safe checkpoint path."""
     rest = det_id[len("dl:"):]
     parts = rest.split("/")
     if len(parts) != 2 or not all(_NAME_RE.match(p) for p in parts):
@@ -166,22 +168,26 @@ def build_detector(det_id: str, cfg: NomaConfig):
 
 
 def detector_display_name(det_id: str, detector) -> str:
+    """Display name for a detector id (canonical classical name or checkpoint metadata)."""
     return CLASSICAL_NAMES.get(det_id, detector.name)
 
 
 # ------------------------------------------------------------------ live runs
 def _cplx(arr: np.ndarray) -> list:
+    """Serialise complex samples as [re, im] pairs."""
     arr = np.asarray(arr)
     return [[float(v.real), float(v.imag)] for v in arr]
 
 
 def _sample_idx(n: int, count: int) -> np.ndarray:
+    """Evenly spaced sample indices (all rows if n <= count, else unique linspace)."""
     if n <= count:
         return np.arange(n)
     return np.unique(np.linspace(0, n - 1, count).astype(int))
 
 
 def _ber_ser(true_bits: np.ndarray, hat_bits: np.ndarray) -> dict:
+    """BER/SER with error counts and a Wilson 95% interval from true vs detected bits."""
     n, k = true_bits.shape
     errors = int(np.count_nonzero(hat_bits != true_bits))
     trials = n * k
@@ -231,11 +237,13 @@ def run_simulation(cfg_in: SimulationConfigIn, snr_db: float, n_symbols: int, se
     snr_eff2 = 10.0 * np.log10(np.abs(batch.h2_est) ** 2 / noise_var)
     # Derived stage-1 SINR (User-1 signal vs User-2 interference + noise), per receiver.
     def _sinr1(h):
+        """Stage-1 SINR diagnostic: User-1 power vs User-2 interference + noise."""
         sig = cfg.alpha1 * cfg.total_power * np.abs(h) ** 2
         interf = cfg.alpha2 * cfg.total_power * np.abs(h) ** 2 + noise_var
         return 10.0 * np.log10(sig / interf)
 
     def _sic_block(tr: dict) -> dict:
+        """Sampled SIC trace block (z, s1_hat, residual, s2_hat) as [re, im] pairs."""
         return {"z": _cplx(tr["z"][idx]), "s1_hat": _cplx(tr["s1_hat"][idx]),
                 "residual": _cplx(tr["residual"][idx]), "s2_hat": _cplx(tr["s2_hat"][idx])}
 
@@ -288,6 +296,7 @@ def run_simulation(cfg_in: SimulationConfigIn, snr_db: float, n_symbols: int, se
 
 # ------------------------------------------------------------------ model registry
 def list_models() -> list[dict]:
+    """Scan models/ sidecars into registry summaries (without loading checkpoints)."""
     out = []
     if not MODELS_DIR.exists():
         return out

@@ -1,3 +1,7 @@
+// Documentation & Learning Center: backend-served topics at three
+// explanation levels (beginner/intermediate/advanced), also reachable via
+// the contextual Explain buttons in other workspaces.
+
 import { useEffect, useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { api } from '../api/client';

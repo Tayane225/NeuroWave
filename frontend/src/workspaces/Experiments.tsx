@@ -1,3 +1,7 @@
+// Experiment Manager workspace: create/list/inspect experiments (immutable
+// config + workflow snapshots), load into the Studio, run, duplicate,
+// archive, compare two configurations, and jump to report generation.
+
 import { useCallback, useEffect, useState } from 'react';
 import { Archive, Copy, Play, RefreshCw, Trash2 } from 'lucide-react';
 import { api } from '../api/client';

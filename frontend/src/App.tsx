@@ -1,3 +1,8 @@
+// Application shell: sidebar navigation (12 workspaces), header status
+// (backend connectivity, background job pill, theme toggle) and view routing.
+// All workspace content is rendered inside LabProvider state; this file only
+// composes the frame and switches the active workspace.
+
 import type { ReactNode } from 'react';
 import {
   Antenna, BarChart3, BookOpen, Bot, FileText, FolderKanban, GraduationCap,

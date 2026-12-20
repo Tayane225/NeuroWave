@@ -19,6 +19,7 @@ torch.set_num_threads(2)
 # --------------------------------------------------------------------- SIC trace
 @pytest.mark.parametrize("key", ["main", "spec", "qpsk"])
 def test_sic_trace_bits_equal_detect(key, rng):
+    """SIC trace bits are identical to detect() bits."""
     cfg = SCENARIOS[key].config
     b = NomaDownlink(cfg).simulate(20_000, 25.0, rng)
     det = SICDetector(cfg)
@@ -28,6 +29,7 @@ def test_sic_trace_bits_equal_detect(key, rng):
 
 
 def test_sic_trace_math_identities(rng):
+    """SIC trace satisfies the slicing/cancellation identities, independently recomputed."""
     cfg = SCENARIOS["main"].config
     b = NomaDownlink(cfg).simulate(5_000, 35.0, rng)
     det = SICDetector(cfg)
@@ -48,12 +50,14 @@ def test_sic_trace_math_identities(rng):
 
 # ------------------------------------------------------------ training hooks
 def _tiny_qpsk(n=30_000):
+    """Small QPSK dataset split for hook tests."""
     cfg = SCENARIOS["qpsk"].config
     ds = generate_dataset(cfg, n, (10, 25), seed=0)
     return cfg, ds.split()
 
 
 def test_fit_on_epoch_callback_receives_each_epoch():
+    """fit() reports every epoch through on_epoch and never flags cancellation."""
     cfg, (tr, va, _te) = _tiny_qpsk()
     seen = []
     hist = train_bitwise(MLPDetector(2, 2, hidden=(32, 32)), tr, va,
@@ -65,13 +69,16 @@ def test_fit_on_epoch_callback_receives_each_epoch():
 
 
 def test_fit_should_cancel_stops_and_restores_best():
+    """fit() stops on should_cancel and restores the best weights."""
     cfg, (tr, va, _te) = _tiny_qpsk()
     calls = {"n": 0}
 
     def cancel_after_two():
+        """True once two epochs have been reported."""
         return calls["n"] >= 2
 
     def counting_on_epoch(entry):
+        """Increment the reported-epoch counter."""
         calls["n"] += 1
 
     hist = train_bitwise(MLPDetector(2, 2, hidden=(32, 32)), tr, va,
@@ -83,6 +90,7 @@ def test_fit_should_cancel_stops_and_restores_best():
 
 def test_training_without_hooks_still_learns():
     # same scale as the specification convergence checkpoint in test_dl.py
+    """Training without hooks still converges (val loss down, BER below chance)."""
     cfg, (tr, va, te) = _tiny_qpsk(n=120_000)
     model = MLPDetector(2, 2, hidden=(32, 32))
     hist = train_bitwise(model, tr, va,
@@ -96,6 +104,7 @@ def test_training_without_hooks_still_learns():
 
 # -------------------------------------------------------------- sweep cancel
 def test_ber_vs_snr_unchanged_without_hook_and_cancels_with_hook():
+    """ber_vs_snr is unchanged without the hook and stops cleanly with it."""
     cfg = SCENARIOS["main"].config
     kw = dict(seed=7, min_symbols=10_000, max_symbols=10_000, batch=10_000)
     full = ber_vs_snr(cfg, [SICDetector(cfg)], [10.0, 20.0, 30.0], **kw)
@@ -103,10 +112,12 @@ def test_ber_vs_snr_unchanged_without_hook_and_cancels_with_hook():
     state = {"done": 0}
 
     def cancel_after_first():
+        """True after the first sweep point completed (counted via log)."""
         return state["done"] >= 1
 
     # ber_vs_snr checks the predicate before each SNR point; count via log instead:
     def log(_msg):
+        """Count sweep log lines as a completed-point proxy."""
         state["done"] += 1
 
     part = ber_vs_snr(cfg, [SICDetector(cfg)], [10.0, 20.0, 30.0], log=log,

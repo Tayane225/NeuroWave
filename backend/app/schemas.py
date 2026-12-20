@@ -36,24 +36,29 @@ class SimulationConfigIn(BaseModel):
     @field_validator("m1", "m2")
     @classmethod
     def _square_order(cls, v: int) -> int:
+        """Validator: only square QAM orders {4, 16, 64, 256} are accepted."""
         if v not in SQUARE_ORDERS:
             raise ValueError(f"square QAM order must be one of {SQUARE_ORDERS}, got {v}")
         return v
 
     def to_config(self) -> NomaConfig:
+        """Convert the API model to the engine NomaConfig."""
         return NomaConfig(m1=self.m1, m2=self.m2, alpha1=self.alpha1,
                           total_power=self.total_power, var_h1=self.var_h1, var_h2=self.var_h2,
                           label=self.label)
 
     def sim_kwargs(self) -> dict:
+        """Engine simulate() keyword arguments encoded by this configuration."""
         return {"fading": self.fading, "rician_k_db": self.rician_k_db,
                 "frame_len": self.frame_len, "csi": self.csi, "n_pilots": self.n_pilots}
 
     def as_preset_dict(self) -> dict:
+        """Plain-dict form of the configuration (JSON serialisable)."""
         return self.model_dump()
 
 
 class ValidateRequest(BaseModel):
+    """Request body for POST /api/simulations/validate."""
     config: SimulationConfigIn
 
 
@@ -69,6 +74,7 @@ class RunRequest(BaseModel):
 
 
 class SweepRequest(BaseModel):
+    """Request body for a background BER-vs-SNR sweep job."""
     config: SimulationConfigIn
     snr_db: list[float] = Field(default=[0, 10, 20, 30, 40, 50, 60])
     detectors: list[str] = Field(default_factory=lambda: ["sic", "map"])
@@ -81,12 +87,14 @@ class SweepRequest(BaseModel):
     @field_validator("snr_db")
     @classmethod
     def _snr_bounds(cls, v: list[float]) -> list[float]:
+        """Validator: between 1 and 64 SNR points per sweep."""
         if not 1 <= len(v) <= 64:
             raise ValueError("snr_db must contain between 1 and 64 points")
         return [float(s) for s in v]
 
 
 class TrainingRequest(BaseModel):
+    """Request body for a background training job."""
     scenario: str = "main"
     model: str = "axisnet"            # key of neurowave.dl.zoo.MODEL_SPECS
     name: str | None = None           # checkpoint name (default: model key)
@@ -106,12 +114,14 @@ class TrainingRequest(BaseModel):
     @field_validator("name")
     @classmethod
     def _safe_name(cls, v: str | None) -> str | None:
+        """Validator: checkpoint names use a restricted, filename-safe alphabet."""
         if v is not None and (not v.isalnum() and not all(c.isalnum() or c in "_-" for c in v)):
             raise ValueError("checkpoint name may contain letters, digits, '_' and '-' only")
         return v
 
 
 class ExperimentIn(BaseModel):
+    """Request body for creating an experiment."""
     name: str = Field(min_length=1, max_length=300)
     description: str = ""
     config: SimulationConfigIn
@@ -121,6 +131,7 @@ class ExperimentIn(BaseModel):
 
 
 class ExperimentPatch(BaseModel):
+    """Partial update body for an existing experiment."""
     name: str | None = None
     description: str | None = None
     config: SimulationConfigIn | None = None

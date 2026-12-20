@@ -35,10 +35,12 @@ def hamming_table(bits_a: np.ndarray, bits_b: np.ndarray) -> np.ndarray:
 
 
 def _rail_std(gamma) -> np.ndarray:
+    """Per-rail Gaussian noise std for instantaneous SNR gamma: sqrt(1/(2*gamma))."""
     return np.sqrt(1.0 / (2.0 * np.atleast_1d(np.asarray(gamma, dtype=np.float64))))
 
 
 def _chunks(n: int, size: int):
+    """Yield consecutive slices of length `size` covering range(n)."""
     for k in range(0, n, size):
         yield slice(k, min(k + size, n))
 

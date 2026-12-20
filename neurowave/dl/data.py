@@ -43,6 +43,7 @@ def no_csi_inputs(y: np.ndarray, h=None, noise_var=None) -> np.ndarray:
 
 
 def make_inputs(kind: str, y, h, noise_var) -> np.ndarray:
+    """Build model input features of the requested kind from (y, h_est, noise_var)."""
     if kind == "csi":
         return csi_inputs(y, h, noise_var)
     if kind == "no_csi":
@@ -52,6 +53,7 @@ def make_inputs(kind: str, y, h, noise_var) -> np.ndarray:
 
 @dataclass
 class DetectionDataset:
+    """Stored labelled samples: received signals, receiver CSI, noise, SNR and true bits."""
     y: np.ndarray          # complex64 (N,)
     h_est: np.ndarray      # complex64 (N,) receiver CSI
     noise_var: np.ndarray  # float32 (N,)
@@ -60,9 +62,11 @@ class DetectionDataset:
     bits2: np.ndarray      # uint8 (N, k2)
 
     def __len__(self) -> int:
+        """Number of samples in the dataset."""
         return len(self.y)
 
     def inputs(self, kind: str = "csi") -> np.ndarray:
+        """Model-ready feature matrix for the requested input kind."""
         return make_inputs(kind, self.y.astype(np.complex128), self.h_est.astype(np.complex128),
                            self.noise_var.astype(np.float64))
 
@@ -71,6 +75,7 @@ class DetectionDataset:
         return np.concatenate([self.bits1, self.bits2], axis=1).astype(np.float32)
 
     def subset(self, idx) -> "DetectionDataset":
+        """Row-slice copy of the dataset (used for train/validation/test splits)."""
         return DetectionDataset(*(getattr(self, f)[idx] for f in self.__dataclass_fields__))
 
     def split(self, fractions=(0.8, 0.1, 0.1)):
@@ -82,11 +87,13 @@ class DetectionDataset:
                 self.subset(slice(n_train + n_val, n)))
 
     def save(self, path: str | Path) -> None:
+        """Persist the dataset to an .npz file (creates parent directories)."""
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(path, **{f: getattr(self, f) for f in self.__dataclass_fields__})
 
     @classmethod
     def load(cls, path: str | Path) -> "DetectionDataset":
+        """Load a dataset previously written by save()."""
         with np.load(path) as d:
             return cls(**{f: d[f] for f in cls.__dataclass_fields__})
 

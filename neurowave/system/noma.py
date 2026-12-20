@@ -33,6 +33,7 @@ class NomaConfig:
     label: str = field(default="", compare=False)
 
     def __post_init__(self):
+        """Validate alpha1 in (0, 1) and positive total power."""
         if not 0.0 < self.alpha1 < 1.0:
             raise ValueError("alpha1 must lie in (0, 1)")
         if self.total_power <= 0:
@@ -40,6 +41,7 @@ class NomaConfig:
 
     @property
     def alpha2(self) -> float:
+        """User 2 power fraction (1 - alpha1)."""
         return 1.0 - self.alpha1
 
     @property
@@ -49,25 +51,31 @@ class NomaConfig:
 
     @property
     def amp2(self) -> float:
+        """Amplitude sqrt(alpha2 * P) applied to the unit-energy s2."""
         return float(np.sqrt(self.alpha2 * self.total_power))
 
     @property
     def bits1(self) -> int:
+        """Bits per symbol of User 1 (log2 of its modulation order)."""
         return int(np.log2(self.m1))
 
     @property
     def bits2(self) -> int:
+        """Bits per symbol of User 2 (log2 of its modulation order)."""
         return int(np.log2(self.m2))
 
     def describe(self) -> str:
+        """One-line human-readable system description."""
         q1, q2 = SquareQAM(self.m1).name, SquareQAM(self.m2).name
         return f"U1 {q1} (a1={self.alpha1:.4f}) + U2 {q2} (a2={self.alpha2:.4f})"
 
     def to_dict(self) -> dict:
+        """Serialise the configuration to a plain dict."""
         return asdict(self)
 
     @classmethod
     def from_dict(cls, d: dict) -> "NomaConfig":
+        """Rebuild a configuration from its dict form."""
         return cls(**d)
 
 
@@ -90,6 +98,7 @@ class NomaBatch:
     snr_db: np.ndarray
 
     def __len__(self) -> int:
+        """Number of symbols in the batch."""
         return len(self.x)
 
     def receiver(self, user: int) -> tuple[np.ndarray, np.ndarray]:
@@ -108,6 +117,7 @@ class NomaDownlink:
     CSI_MODES = ("perfect", "ls")
 
     def __init__(self, config: NomaConfig):
+        """Bind a configuration and its two QAM modulators."""
         self.config = config
         self.qam1 = SquareQAM(config.m1)
         self.qam2 = SquareQAM(config.m2)
@@ -118,6 +128,7 @@ class NomaDownlink:
         return self.config.amp1 * s1 + self.config.amp2 * s2
 
     def transmit(self, n: int, rng: np.random.Generator):
+        """Draw bits, modulate both users and return the superimposed signal."""
         bits1 = self.qam1.random_bits(n, rng)
         bits2 = self.qam2.random_bits(n, rng)
         s1 = self.qam1.modulate(bits1)
@@ -139,6 +150,7 @@ class NomaDownlink:
 
     # ---------------------------------------------------------------- channel
     def _fading(self, n, rng, variance, fading, rician_k_db, frame_len):
+        """Generate per-link fading coefficients for the requested model."""
         if fading == "rayleigh":
             return rayleigh_fading(n, rng, variance, frame_len)
         if fading == "rician":

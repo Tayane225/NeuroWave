@@ -22,6 +22,7 @@ ALPHA1_UNIFORM = uniform_grid_alpha1(64, 256)
 
 @dataclass(frozen=True)
 class Scenario:
+    """A named preset: system configuration plus evaluation/training SNR ranges."""
     key: str
     config: NomaConfig
     snr_eval_db: tuple            # SNR grid for BER curves
@@ -30,6 +31,7 @@ class Scenario:
 
     @property
     def snr_eval(self) -> np.ndarray:
+        """Evaluation SNR grid as a float array."""
         return np.asarray(self.snr_eval_db, dtype=float)
 
 
@@ -71,6 +73,7 @@ SCENARIOS: dict[str, Scenario] = {
 
 
 def get_scenario(key: str) -> Scenario:
+    """Look up a scenario preset by key (KeyError listing valid keys if unknown)."""
     try:
         return SCENARIOS[key]
     except KeyError:

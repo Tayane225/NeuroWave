@@ -35,12 +35,14 @@ class Detector:
     name = "detector"
 
     def __init__(self, config: NomaConfig):
+        """Store the configuration and build the shared system/QAM helpers."""
         self.config = config
         self.system = NomaDownlink(config)
         self.qam1 = self.system.qam1
         self.qam2 = self.system.qam2
 
     def detect(self, y: np.ndarray, h: np.ndarray, noise_var) -> tuple[np.ndarray, np.ndarray]:
+        """Detect both users' bits from one receiver observation (implemented by subclasses)."""
         raise NotImplementedError
 
     @staticmethod
@@ -49,6 +51,7 @@ class Detector:
         return y / h
 
     def _rails_to_bits(self, a_i, b_i, a_q, b_q):
+        """Assemble per-rail PAM indices into [bits1 | bits2] in specification order."""
         bits1 = self.qam1.axis_indices_to_bits(a_i, a_q)
         bits2 = self.qam2.axis_indices_to_bits(b_i, b_q)
         return bits1, bits2
@@ -86,6 +89,7 @@ class SICDetector(Detector):
                 "bits1": bits1, "bits2": bits2}
 
     def detect(self, y, h, noise_var=None):
+        """Run hard SIC and return both users' bit estimates."""
         out = self._run(y, h)
         return out["bits1"], out["bits2"]
 
@@ -106,6 +110,7 @@ class JointMLDetector(Detector):
     name = "Joint ML"
 
     def __init__(self, config: NomaConfig):
+        """Precompute sorted composite levels and their decision thresholds."""
         super().__init__(config)
         u = self.system.composite_axis_levels().ravel()          # index p = a*L2 + b
         self._order = np.argsort(u, kind="stable")
@@ -114,10 +119,12 @@ class JointMLDetector(Detector):
         self._l2 = self.qam2.levels_per_axis
 
     def _rail(self, r):
+        """Nearest composite level for one rail, split back into (user1, user2) indices."""
         p = self._order[np.searchsorted(self._thresholds, r, side="right")]
         return p // self._l2, p % self._l2
 
     def detect(self, y, h, noise_var=None):
+        """Joint-ML detection: nearest superimposed point per rail."""
         z = self.equalize(y, h)
         a_i, b_i = self._rail(z.real)
         a_q, b_q = self._rail(z.imag)
@@ -135,6 +142,7 @@ class BitwiseMAPDetector(Detector):
     name = "Bitwise MAP"
 
     def __init__(self, config: NomaConfig, chunk: int = 65536):
+        """Precompute composite levels and per-level bit indicators for LLR marginalisation."""
         super().__init__(config)
         self.chunk = chunk
         L1, L2 = self.qam1.levels_per_axis, self.qam2.levels_per_axis
@@ -172,5 +180,6 @@ class BitwiseMAPDetector(Detector):
         return llr1, llr2
 
     def detect(self, y, h, noise_var):
+        """Bit-wise MAP decisions from the exact LLRs (bit = 1 where LLR < 0)."""
         llr1, llr2 = self.llrs(y, h, noise_var)
         return (llr1 < 0).astype(np.uint8), (llr2 < 0).astype(np.uint8)

@@ -1,0 +1,46 @@
+<slide id="axisnet">
+  <background color="page-background"/>
+  <text x="60" y="42" width="1160" height="60" font="heading" color="body-text"><p><strong>AxisNet: exploit structure before adding capacity</strong></p></text>
+  <shape type="line" x="60" y="118" width="1160" height="0" stroke="accent" stroke-width="2"/>
+  <text x="60" y="144" width="1160" height="45" font="body" color="body-text"><p>One shared I/Q-rail design, explicit channel context, and a compact bitwise output head.</p></text>
+  <shape type="rect" x="60" y="214" width="250" height="184" corner-radius="4" fill="card-surface" stroke="divider"/>
+  <text x="80" y="232" width="210" height="148" font="body" color="body-text" line-height="1.35">
+    <p><strong>01 · INPUT</strong></p>
+    <p>Equalized z = y/h</p>
+    <p>[Re z, Im z, SNR_eff]</p>
+    <p>SNR_eff = |h|²/σ²</p>
+  </text>
+  <shape type="line" x="310" y="306" width="28" height="0" stroke="accent" stroke-width="3" arrow-end="arrow"/>
+  <shape type="rect" x="346" y="214" width="250" height="184" corner-radius="4" fill="card-surface" stroke="divider"/>
+  <text x="366" y="232" width="210" height="148" font="body" color="body-text" line-height="1.35">
+    <p><strong>02 · RAIL FEATURES</strong></p>
+    <p>Shared I/Q network</p>
+    <p>24 learnable Fourier frequencies</p>
+    <p>1–1200 rad per unit</p>
+  </text>
+  <shape type="line" x="596" y="306" width="28" height="0" stroke="accent" stroke-width="3" arrow-end="arrow"/>
+  <shape type="rect" x="632" y="214" width="250" height="184" corner-radius="4" fill="card-surface" stroke="divider"/>
+  <text x="652" y="232" width="210" height="148" font="body" color="body-text" line-height="1.35">
+    <p><strong>03 · CONDITIONING</strong></p>
+    <p>SNR-FiLM residual blocks</p>
+    <p>Width 128 · depth 3</p>
+    <p>SiLU activation</p>
+  </text>
+  <shape type="line" x="882" y="306" width="28" height="0" stroke="accent" stroke-width="3" arrow-end="arrow"/>
+  <shape type="rect" x="918" y="214" width="302" height="184" corner-radius="4" fill="#D9AC5E" stroke="#D9AC5E"/>
+  <text x="940" y="232" width="258" height="148" font="body" color="body-text-alt" line-height="1.35">
+    <p><strong>04 · BIT DECISIONS</strong></p>
+    <p>14 output logits</p>
+    <p>Binary cross-entropy</p>
+    <p>Independent bit estimates</p>
+  </text>
+  <text x="60" y="436" width="1160" height="36" font="caption" size="16" color="secondary-text"><p>Learned Fourier frequency and phase features help resolve finely spaced, high-order QAM decision boundaries.</p></text>
+  <shape type="rect" x="60" y="490" width="350" height="132" corner-radius="4" fill="card-surface" stroke="divider"/>
+  <text x="84" y="510" width="302" height="94" font="data" size="24" color="accent" align="center" anchor="middle"><p><strong>58,551</strong></p><p>trainable parameters</p></text>
+  <shape type="rect" x="465" y="490" width="350" height="132" corner-radius="4" fill="card-surface" stroke="divider"/>
+  <text x="489" y="510" width="302" height="94" font="data" size="24" color="accent" align="center" anchor="middle"><p><strong>114,432</strong></p><p>multiply–accumulates / symbol</p></text>
+  <shape type="rect" x="870" y="490" width="350" height="132" corner-radius="4" fill="card-surface" stroke="divider"/>
+  <text x="894" y="510" width="302" height="94" font="data" size="24" color="accent" align="center" anchor="middle"><p><strong>31.277 μs</strong></p><p>per symbol · CPU benchmark</p></text>
+  <text x="60" y="656" width="1120" height="24" font="caption" size="14" color="secondary-text"><p>Inference latency measured on one Intel i5-7200U thread; classical SIC is 0.915 μs/symbol.</p></text>
+  <text x="1150" y="656" width="70" height="24" font="caption" size="14" color="secondary-text" align="right"><p>5</p></text>
+</slide>

@@ -30,6 +30,7 @@ __all__ = [
 
 @dataclass
 class TrainConfig:
+    """Hyperparameters and stopping rules for fit()/train_bitwise()/train_deepsic()."""
     epochs: int = 30
     batch_size: int = 2048
     lr: float = 2e-3
@@ -43,6 +44,7 @@ class TrainConfig:
 
 
 def _set_seed(seed: int, threads: int | None):
+    """Seed torch/numpy RNGs and optionally cap torch threads."""
     torch.manual_seed(seed)
     np.random.seed(seed)
     if threads:
@@ -51,6 +53,7 @@ def _set_seed(seed: int, threads: int | None):
 
 @torch.no_grad()
 def predict_logits(model: nn.Module, x: np.ndarray | torch.Tensor, batch: int = 131072) -> torch.Tensor:
+    """Batched eval-mode forward pass returning concatenated logits."""
     model.eval()
     x = torch.as_tensor(x)
     return torch.cat([model(x[k:k + batch]) for k in range(0, len(x), batch)])
@@ -142,9 +145,11 @@ def train_bitwise(model: nn.Module, train: DetectionDataset, val: DetectionDatas
     bce = nn.BCEWithLogitsLoss(reduction="none")
 
     def loss_fn(m, xb, yb):
+        """Summed binary cross-entropy over all bits, averaged over the batch."""
         return bce(m(xb), yb).sum(dim=1).mean()
 
     def validate(m):
+        """Validation loss plus per-user BER of the current model."""
         logits = predict_logits(m, x_va)
         loss = bce(logits, y_va).sum(dim=1).mean().item()
         err = ((logits > 0).float() != y_va).float()
@@ -170,6 +175,7 @@ def train_deepsic(model: DeepSICNet, train: DetectionDataset, val: DetectionData
         p.requires_grad_(False)
 
     def val1(m):
+        """Stage-1 validation cross-entropy and symbol error rate."""
         lg = predict_logits(m.stage1, x_va)
         return {"val_loss": ce(lg, l1_va).item(), "val_ser1": (lg.argmax(1) != l1_va).float().mean().item()}
 
@@ -185,6 +191,7 @@ def train_deepsic(model: DeepSICNet, train: DetectionDataset, val: DetectionData
         x2_va = model.stage2_inputs(x_va, predict_logits(model.stage1, x_va).argmax(1))
 
     def val2(m):
+        """Stage-2 validation cross-entropy and symbol error rate."""
         lg = predict_logits(m.stage2, x2_va)
         return {"val_loss": ce(lg, l2_va).item(), "val_ser2": (lg.argmax(1) != l2_va).float().mean().item()}
 
@@ -198,6 +205,7 @@ def train_deepsic(model: DeepSICNet, train: DetectionDataset, val: DetectionData
 # ------------------------------------------------------------- checkpoints
 def save_checkpoint(path: str | Path, model: nn.Module, kind: str, model_kwargs: dict,
                     noma_config: NomaConfig, meta: dict | None = None) -> None:
+    """Save model weights plus kind/kwargs/config/metadata (.pt + .json sidecar)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"kind": kind, "model_kwargs": model_kwargs, "state_dict": model.state_dict(),
@@ -208,6 +216,7 @@ def save_checkpoint(path: str | Path, model: nn.Module, kind: str, model_kwargs:
 
 
 def load_checkpoint(path: str | Path):
+    """Rebuild a model from a checkpoint; returns (model, NomaConfig, checkpoint dict)."""
     ck = torch.load(path, map_location="cpu", weights_only=False)
     model = build_model(ck["kind"], **ck["model_kwargs"])
     model.load_state_dict(ck["state_dict"])
@@ -220,11 +229,13 @@ class NeuralBitDetector(Detector):
     """Wraps a bit-output model as a ``Detector``: bits = 1 where logit > 0."""
 
     def __init__(self, model: nn.Module, config: NomaConfig, name: str = "DNN", batch: int = 131072):
+        """Wrap a bit-output model with its system configuration."""
         super().__init__(config)
         self.model, self.name, self.batch = model.eval(), name, batch
         self.k1 = self.qam1.bits_per_symbol
 
     def detect(self, y, h, noise_var):
+        """Predict bits from receiver observables via the wrapped network."""
         x = make_inputs(self.model.input_kind, y, h, noise_var)
         bits = (predict_logits(self.model, x, self.batch) > 0).numpy().astype(np.uint8)
         return bits[:, :self.k1], bits[:, self.k1:]
@@ -234,11 +245,13 @@ class DeepSICDetector(Detector):
     """Wraps a ``DeepSICNet``: argmax of each stage -> Gray bits."""
 
     def __init__(self, model: DeepSICNet, config: NomaConfig, name: str = "DeepSIC", batch: int = 131072):
+        """Wrap a DeepSICNet with its system configuration."""
         super().__init__(config)
         self.model, self.name, self.batch = model.eval(), name, batch
 
     @torch.no_grad()
     def detect(self, y, h, noise_var):
+        """Argmax both cascade stages and map labels back to Gray bits."""
         x = torch.from_numpy(make_inputs("csi", y, h, noise_var))
         l1, l2 = [], []
         for k in range(0, len(x), self.batch):
@@ -250,6 +263,7 @@ class DeepSICDetector(Detector):
 
 
 def detector_from_checkpoint(path: str | Path, name: str | None = None) -> Detector:
+    """Load a checkpoint and wrap it as a Detector with its display name."""
     model, cfg, ck = load_checkpoint(path)
     label = name or ck["meta"].get("display_name", Path(path).stem)
     if isinstance(model, DeepSICNet):

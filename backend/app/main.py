@@ -34,6 +34,7 @@ from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def _lifespan(_app):
+    """Startup lifespan: create tables and ensure the default project exists."""
     init_db()
     from .db import SessionLocal
     with SessionLocal() as db:
@@ -50,12 +51,14 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http
 
 
 def _err(exc: EngineError, status: int = 422) -> HTTPException:
+    """Build an HTTPException with a {message} detail payload."""
     return HTTPException(status_code=status, detail={"message": str(exc)})
 
 
 # --------------------------------------------------------------------- system
 @app.get("/api/health")
 def health():
+    """Liveness probe: engine version, torch threads and CUDA availability."""
     import torch
     return {"status": "ok", "engine_version": neurowave.__version__,
             "torch_threads": torch.get_num_threads(), "cuda_available": torch.cuda.is_available()}
@@ -76,6 +79,7 @@ def server_time():
 
 @app.get("/api/system/info")
 def system_info():
+    """Static capability/limit description driving the frontend option lists."""
     return {
         "engine_version": neurowave.__version__,
         "supported": {
@@ -98,6 +102,7 @@ def system_info():
 
 @app.get("/api/scenarios")
 def list_scenarios():
+    """All scenario presets with their configurations and SNR grids."""
     out = []
     for key, sc in SCENARIOS.items():
         c = sc.config
@@ -111,6 +116,7 @@ def list_scenarios():
 
 @app.get("/api/scenarios/{key}")
 def get_scenario_endpoint(key: str):
+    """One scenario preset plus its full validation report."""
     try:
         sc = get_scenario(key)
     except KeyError as exc:
@@ -126,11 +132,13 @@ def get_scenario_endpoint(key: str):
 # ------------------------------------------------------------------ simulation
 @app.post("/api/simulations/validate")
 def validate(req: ValidateRequest):
+    """Validate a configuration (allocation geometry + warnings)."""
     return engine_service.validate_config(req.config)
 
 
 @app.post("/api/simulations/run")
 def run_simulation(req: RunRequest):
+    """One bounded interactive simulation run (trace + BER/SER)."""
     try:
         return engine_service.run_simulation(req.config, req.snr_db, req.n_symbols,
                                              req.seed, req.detectors, req.sample_count)
@@ -140,6 +148,7 @@ def run_simulation(req: RunRequest):
 
 @app.post("/api/sweeps/ber")
 def submit_sweep(req: SweepRequest):
+    """Submit a background BER-vs-SNR sweep job."""
     job = jobs_svc.JOBS.create("sweep", req.experiment_id)
     jobs_svc.JOBS.submit(job, lambda j: jobs_svc.sweep_worker(j, req))
     return job.view()
@@ -148,6 +157,7 @@ def submit_sweep(req: SweepRequest):
 # ------------------------------------------------------------------------ jobs
 @app.get("/api/jobs/{job_id}")
 def get_job(job_id: str, since: int = 0):
+    """Job status/progress with events since an offset."""
     job = jobs_svc.JOBS.get(job_id)
     if job is None:
         raise HTTPException(404, detail={"message": f"unknown job {job_id!r}"})
@@ -156,6 +166,7 @@ def get_job(job_id: str, since: int = 0):
 
 @app.post("/api/jobs/{job_id}/cancel")
 def cancel_job(job_id: str):
+    """Request cancellation of a queued/running job."""
     job = jobs_svc.JOBS.cancel(job_id)
     if job is None:
         raise HTTPException(404, detail={"message": f"unknown job {job_id!r}"})
@@ -164,11 +175,13 @@ def cancel_job(job_id: str):
 
 @app.get("/api/jobs/{job_id}/events")
 def job_events(job_id: str):
+    """Server-Sent Events stream of a job's event log."""
     job = jobs_svc.JOBS.get(job_id)
     if job is None:
         raise HTTPException(404, detail={"message": f"unknown job {job_id!r}"})
 
     def gen():
+        """SSE generator streaming new events until the job finishes."""
         offset = 0
         idle = 0
         while True:
@@ -194,6 +207,7 @@ def job_events(job_id: str):
 
 @app.get("/api/jobs/{job_id}/result")
 def job_result(job_id: str):
+    """Numeric result payload (or binary-artifact note) of a finished job."""
     job = jobs_svc.JOBS.get(job_id)
     if job is None:
         raise HTTPException(404, detail={"message": f"unknown job {job_id!r}"})
@@ -208,6 +222,7 @@ def job_result(job_id: str):
 # --------------------------------------------------------------------- training
 @app.post("/api/training/jobs")
 def submit_training(req: TrainingRequest):
+    """Submit a background training job."""
     if req.model not in MODEL_SPECS:
         raise HTTPException(422, detail={"message": f"unknown model variant {req.model!r}"})
     if req.scenario not in SCENARIOS:
@@ -220,11 +235,13 @@ def submit_training(req: TrainingRequest):
 # ---------------------------------------------------------------------- models
 @app.get("/api/models")
 def list_models():
+    """Model registry summaries from models/ sidecars."""
     return engine_service.list_models()
 
 
 @app.get("/api/models/{scenario}/{name}")
 def inspect_model(scenario: str, name: str):
+    """Full inspection of one checkpoint (layers, stats, history)."""
     try:
         return engine_service.inspect_model(scenario, name)
     except EngineError as exc:
@@ -233,6 +250,7 @@ def inspect_model(scenario: str, name: str):
 
 # ------------------------------------------------------------------- experiments
 def _exp_view(row: Experiment) -> dict:
+    """Serialise an Experiment row to its API dict (JSON fields parsed)."""
     return {
         "id": row.id, "project_id": row.project_id, "name": row.name,
         "description": row.description, "status": row.status,
@@ -246,12 +264,14 @@ def _exp_view(row: Experiment) -> dict:
 
 @app.get("/api/experiments")
 def list_experiments(db: Session = Depends(get_db)):
+    """All experiments, most recently updated first."""
     rows = db.query(Experiment).order_by(Experiment.updated_at.desc()).all()
     return [_exp_view(r) for r in rows]
 
 
 @app.post("/api/experiments")
 def create_experiment(body: ExperimentIn, db: Session = Depends(get_db)):
+    """Create a draft experiment from a config/workflow snapshot."""
     row = Experiment(name=body.name, description=body.description,
                      config_json=json.dumps(body.config.model_dump()),
                      workflow_json=json.dumps(body.workflow) if body.workflow else None,
@@ -265,6 +285,7 @@ def create_experiment(body: ExperimentIn, db: Session = Depends(get_db)):
 
 @app.get("/api/experiments/{exp_id}")
 def get_experiment(exp_id: str, db: Session = Depends(get_db)):
+    """Fetch one experiment by id."""
     row = db.get(Experiment, exp_id)
     if row is None:
         raise HTTPException(404, detail={"message": "experiment not found"})
@@ -273,6 +294,7 @@ def get_experiment(exp_id: str, db: Session = Depends(get_db)):
 
 @app.patch("/api/experiments/{exp_id}")
 def patch_experiment(exp_id: str, body: ExperimentPatch, db: Session = Depends(get_db)):
+    """Partially update an experiment (name/config/workflow/status)."""
     row = db.get(Experiment, exp_id)
     if row is None:
         raise HTTPException(404, detail={"message": "experiment not found"})
@@ -293,6 +315,7 @@ def patch_experiment(exp_id: str, body: ExperimentPatch, db: Session = Depends(g
 
 @app.post("/api/experiments/{exp_id}/duplicate")
 def duplicate_experiment(exp_id: str, db: Session = Depends(get_db)):
+    """Clone an experiment as a new draft (fresh id, same snapshots)."""
     row = db.get(Experiment, exp_id)
     if row is None:
         raise HTTPException(404, detail={"message": "experiment not found"})
@@ -308,6 +331,7 @@ def duplicate_experiment(exp_id: str, db: Session = Depends(get_db)):
 
 @app.post("/api/experiments/{exp_id}/archive")
 def archive_experiment(exp_id: str, db: Session = Depends(get_db)):
+    """Mark an experiment as archived."""
     row = db.get(Experiment, exp_id)
     if row is None:
         raise HTTPException(404, detail={"message": "experiment not found"})
@@ -319,6 +343,7 @@ def archive_experiment(exp_id: str, db: Session = Depends(get_db)):
 
 @app.delete("/api/experiments/{exp_id}")
 def delete_experiment(exp_id: str, db: Session = Depends(get_db)):
+    """Delete an experiment record."""
     row = db.get(Experiment, exp_id)
     if row is None:
         raise HTTPException(404, detail={"message": "experiment not found"})
@@ -329,6 +354,7 @@ def delete_experiment(exp_id: str, db: Session = Depends(get_db)):
 
 @app.post("/api/experiments/{exp_id}/run")
 def run_experiment(exp_id: str, req: RunRequest, db: Session = Depends(get_db)):
+    """Run one simulation for a stored experiment and attach the result."""
     row = db.get(Experiment, exp_id)
     if row is None:
         raise HTTPException(404, detail={"message": "experiment not found"})
@@ -350,6 +376,7 @@ def run_experiment(exp_id: str, req: RunRequest, db: Session = Depends(get_db)):
 
 @app.get("/api/experiments/{exp_id}/report.md", response_class=PlainTextResponse)
 def experiment_report(exp_id: str, db: Session = Depends(get_db)):
+    """Generated Markdown report for an experiment."""
     row = db.get(Experiment, exp_id)
     if row is None:
         raise HTTPException(404, detail={"message": "experiment not found"})
@@ -368,6 +395,7 @@ def experiment_report(exp_id: str, db: Session = Depends(get_db)):
 # --------------------------------------------------------------------- results
 @app.get("/api/results/ber/{scenario}")
 def cached_ber(scenario: str):
+    """Cached BER study for a scenario, served verbatim with provenance."""
     try:
         return results_service.ber_result(scenario)
     except EngineError as exc:
@@ -376,6 +404,7 @@ def cached_ber(scenario: str):
 
 @app.get("/api/results/alpha")
 def cached_alpha():
+    """Cached power-allocation sweep, served verbatim with provenance."""
     try:
         return results_service.alpha_result()
     except EngineError as exc:
@@ -384,6 +413,7 @@ def cached_alpha():
 
 @app.get("/api/results/complexity")
 def cached_complexity():
+    """Cached complexity study, served verbatim with provenance."""
     try:
         return results_service.complexity_result()
     except EngineError as exc:
@@ -392,6 +422,7 @@ def cached_complexity():
 
 @app.get("/api/results/error-propagation")
 def cached_error_propagation():
+    """Cached SIC error-propagation study, served verbatim."""
     try:
         return results_service.error_propagation_result()
     except EngineError as exc:
@@ -400,17 +431,20 @@ def cached_error_propagation():
 
 @app.get("/api/results/training-curves")
 def cached_training_curves():
+    """Checkpoint index for training histories (full histories via model detail)."""
     return results_service.training_curves()
 
 
 # ------------------------------------------------------------------------ docs
 @app.get("/api/docs/content")
 def docs_index():
+    """Learning-topic index (id + title)."""
     return learn_service.list_content()
 
 
 @app.get("/api/docs/content/{key}")
 def docs_item(key: str):
+    """One learning topic at all explanation levels."""
     item = learn_service.get_content(key)
     if item is None:
         raise HTTPException(404, detail={"message": f"unknown docs key {key!r}"})

@@ -1,3 +1,7 @@
+// NOMA System Designer workspace: the full physical-layer parameter form
+// (users, power split with live separability feedback, channel/CSI, run
+// limits). Edits the shared LabContext config; the backend validates.
+
 import { AlertTriangle, Play } from 'lucide-react';
 import { useLab } from '../context/LabContext';
 import { Badge, Eq, Field, GhostButton, HelpButton, NumField, PrimaryButton, SectionTitle, SelectField, SliderField } from '../components/ui';

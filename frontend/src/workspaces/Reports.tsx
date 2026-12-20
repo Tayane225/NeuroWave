@@ -1,3 +1,6 @@
+// Reports & Export Center: preview/download the backend-generated Markdown
+// report of a stored experiment, and export the last live run as CSV.
+
 import { useCallback, useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { api } from '../api/client';

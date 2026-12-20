@@ -1,0 +1,21 @@
+<slide id="cover">
+  <background color="page-background"/>
+  <shape type="rect" x="60" y="146" width="6" height="352" fill="accent"/>
+  <text x="96" y="140" width="580" height="26" font="caption" size="17" color="accent"><p><strong>AII452 - AI APPLICATION</strong></p></text>
+  <text x="96" y="172" width="580" height="92" font="display" color="body-text"><p><strong>NeuroWave</strong></p></text>
+  <text x="96" y="266" width="580" height="86" font="body" size="24" color="body-text" line-height="1.35"><p>A deep-learning laboratory for two-user NOMA detection</p></text>
+  <shape type="line" x="96" y="368" width="120" height="0" stroke="accent" stroke-width="2"/>
+  <text x="96" y="392" width="580" height="132" font="caption" size="16" color="body-text" line-height="1.55">
+    <p><strong>Christian Malonga</strong> — Student Number: 20226324</p>
+    <p><strong>Bi Doué Modeste TIAN</strong> — Student Number: 20215127</p>
+    <p><strong>Nazifi Gambo Mustapha</strong> — Student Number: 20235851</p>
+    <p><strong>Elamin</strong> — Student Number: 20232462</p>
+  </text>
+  <text x="96" y="540" width="580" height="60" font="caption" size="15" color="secondary-text" line-height="1.5">
+    <p>Source code and full report</p>
+    <p><a href="https://github.com/Tayane225/NeuroWave" color="accent"><u>https://github.com/Tayane225/NeuroWave</u></a></p>
+  </text>
+  <shape type="rect" x="720" y="96" width="500" height="528" corner-radius="4" fill="#FFFFFF" stroke="divider"/>
+  <image src="C:/NeuroWave/manus-slides/neurowave-aii452-ai-application-mxvdbs75-74866d18/assets/p1_constellations.png" x="736" y="112" width="468" height="496" fit="contain"/>
+  <text x="720" y="636" width="500" height="24" font="caption" size="14" color="secondary-text"><p>Measured constellations produced by the NeuroWave engine</p></text>
+</slide>

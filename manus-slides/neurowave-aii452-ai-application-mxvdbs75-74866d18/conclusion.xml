@@ -1,0 +1,33 @@
+<slide id="conclusion">
+  <background color="page-background-alt"/>
+  <text x="60" y="42" width="1160" height="60" font="heading" color="body-text-alt"><p><strong>What NeuroWave demonstrates — and what comes next</strong></p></text>
+  <shape type="line" x="60" y="118" width="1160" height="0" stroke="accent" stroke-width="2"/>
+  <shape type="rect" x="60" y="158" width="350" height="352" corner-radius="4" fill="#E6EBEF" stroke="divider"/>
+  <shape type="rect" x="60" y="158" width="350" height="6" fill="primary"/>
+  <text x="84" y="182" width="302" height="306" font="body" color="body-text-alt" line-height="1.4">
+    <p><strong>Three findings</strong></p>
+    <p>01 · AxisNet reaches near-MAP BER in the optimized 64/256-QAM split.</p>
+    <p>02 · At α₁ = 0.8, joint detection beats hard SIC by about 3×.</p>
+    <p>03 · Structure-aware learning outperforms larger generic MLPs.</p>
+  </text>
+  <shape type="rect" x="465" y="158" width="350" height="352" corner-radius="4" fill="#E6EBEF" stroke="divider"/>
+  <shape type="rect" x="465" y="158" width="350" height="6" fill="#8C9BAB"/>
+  <text x="489" y="182" width="302" height="306" font="body" color="body-text-alt" line-height="1.4">
+    <p><strong>Current limits</strong></p>
+    <p>Two users; square QAM orders 4–256.</p>
+    <p>Hard SIC and perfect / LS receiver CSI only.</p>
+    <p>No geometric propagation model; CPU latency remains higher than SIC.</p>
+  </text>
+  <shape type="rect" x="870" y="158" width="350" height="352" corner-radius="4" fill="#E6EBEF" stroke="divider"/>
+  <shape type="rect" x="870" y="158" width="350" height="6" fill="accent"/>
+  <text x="894" y="182" width="302" height="306" font="body" color="body-text-alt" line-height="1.4">
+    <p><strong>Next experiments</strong></p>
+    <p>Generalize to more users and modulation families.</p>
+    <p>Model richer channels, pilots and imperfect CSI.</p>
+    <p>Profile optimized deployment, throughput and energy.</p>
+  </text>
+  <shape type="rect" x="60" y="548" width="1160" height="84" corner-radius="4" fill="#0E1624"/>
+  <text x="92" y="565" width="1096" height="48" font="data" size="25" color="accent" align="center" anchor="middle"><p><strong>Thank you — Questions?</strong></p></text>
+  <text x="60" y="660" width="1100" height="30" font="caption" size="14" color="secondary-text"><p>NeuroWave · AII452 - AI APPLICATION · Repository: github.com/Tayane225/NeuroWave</p></text>
+  <text x="1150" y="660" width="70" height="30" font="caption" size="14" color="secondary-text" align="right"><p>10</p></text>
+</slide>

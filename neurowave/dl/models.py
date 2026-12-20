@@ -34,10 +34,12 @@ SNR_CENTER_DB, SNR_SCALE_DB = 40.0, 25.0
 
 
 def _snr_feature(snr_db: torch.Tensor) -> torch.Tensor:
+    """Normalise effective SNR (dB): clip to [-20, 100], centre 40 dB, scale 25 dB."""
     return (snr_db.clamp(*SNR_CLIP_DB) - SNR_CENTER_DB) / SNR_SCALE_DB
 
 
 def _mlp(in_dim: int, hidden: list[int], out_dim: int, act=nn.ReLU) -> nn.Sequential:
+    """Build a plain MLP: Linear+activation hidden layers followed by a linear head."""
     layers, d = [], in_dim
     for h in hidden:
         layers += [nn.Linear(d, h), act()]
@@ -56,6 +58,7 @@ class MLPDetector(nn.Module):
 
     def __init__(self, n_bits1: int, n_bits2: int, hidden=(64, 64), input_kind: str = "csi",
                  z_clip: float = 3.0, input_std: float = 1.0):
+        """Build the fully-connected bit detector for the given input kind."""
         super().__init__()
         self.n_bits1, self.n_bits2 = n_bits1, n_bits2
         self.input_kind = input_kind
@@ -65,6 +68,7 @@ class MLPDetector(nn.Module):
         self.net = _mlp(in_dim, list(hidden), n_bits1 + n_bits2)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Map (N, F) inputs to (N, k1+k2) bit logits in [bits1 | bits2] order."""
         if self.input_kind == "csi":
             z = x[:, :2].clamp(-self.z_clip, self.z_clip)
             feats = torch.cat([z, _snr_feature(x[:, 2:3])], dim=1)
@@ -82,6 +86,7 @@ class FourierEmbedding(nn.Module):
     """
 
     def __init__(self, n_freq: int = 24, f_min: float = 1.0, f_max: float = 1200.0, learnable: bool = True):
+        """Initialise learnable frequencies on a geometric grid with zero phases."""
         super().__init__()
         w = torch.exp(torch.linspace(math.log(f_min), math.log(f_max), n_freq))
         self.freq = nn.Parameter(w, requires_grad=learnable)
@@ -89,6 +94,7 @@ class FourierEmbedding(nn.Module):
         self.out_dim = 1 + 2 * n_freq
 
     def forward(self, u: torch.Tensor) -> torch.Tensor:      # u: (N, 1)
+        """Embed scalar u as [u, sin(w*u + p), cos(w*u + p)] with learned w and p."""
         a = u * self.freq + self.phase
         return torch.cat([u, torch.sin(a), torch.cos(a)], dim=1)
 
@@ -97,6 +103,7 @@ class FiLMBlock(nn.Module):
     """Residual block whose hidden activations are scaled/shifted by the SNR."""
 
     def __init__(self, width: int, cond_dim: int):
+        """Residual linear block whose scale/shift are predicted from the conditioning input."""
         super().__init__()
         self.lin = nn.Linear(width, width)
         self.film = nn.Linear(cond_dim, 2 * width)
@@ -105,6 +112,7 @@ class FiLMBlock(nn.Module):
         self.act = nn.SiLU()
 
     def forward(self, h: torch.Tensor, c: torch.Tensor) -> torch.Tensor:
+        """Apply the FiLM-conditioned residual update h + SiLU(Linear(h)*(1+gamma) + beta)."""
         gamma, beta = self.film(c).chunk(2, dim=1)
         return h + self.act(self.lin(h) * (1.0 + gamma) + beta)
 
@@ -119,6 +127,7 @@ class AxisNet(nn.Module):
 
     def __init__(self, n_bits1: int, n_bits2: int, width: int = 128, depth: int = 3, n_freq: int = 24,
                  z_clip: float = 3.0, f_max: float = 1200.0, fourier: bool = True, input_kind: str = "csi"):
+        """Build the rail-shared Fourier/FiLM detector (CSI inputs, even bit counts)."""
         super().__init__()
         if input_kind != "csi":
             raise ValueError("AxisNet needs CSI-equalised inputs")
@@ -145,6 +154,7 @@ class AxisNet(nn.Module):
         return self.head(h)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Process both rails through the shared sub-network and reassemble [bits1 | bits2] logits."""
         n = x.shape[0]
         v = _snr_feature(x[:, 2:3])
         out = self.rail_logits(torch.cat([x[:, 0:1], x[:, 1:2]], dim=0), torch.cat([v, v], dim=0))
@@ -157,11 +167,13 @@ class SymbolClassifier(nn.Module):
     """2-D input [Re, Im, SNR_dB] -> M-way softmax logits (one DeepSIC stage)."""
 
     def __init__(self, n_classes: int, hidden=(128, 128), z_clip: float = 3.0):
+        """Build one DeepSIC classification stage (3 inputs -> n_classes logits)."""
         super().__init__()
         self.z_clip = z_clip
         self.net = _mlp(3, list(hidden), n_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Classify (N, 3) inputs into n_classes logits."""
         z = x[:, :2].clamp(-self.z_clip, self.z_clip)
         return self.net(torch.cat([z, _snr_feature(x[:, 2:3])], dim=1))
 
@@ -179,6 +191,7 @@ class DeepSICNet(nn.Module):
 
     def __init__(self, m1: int, m2: int, amp1: float, amp2: float,
                  hidden1=(128, 128), hidden2=(256, 256)):
+        """Build the two-stage cascade and cache User-1 constellation points for cancellation."""
         super().__init__()
         from ..system.modulation import SquareQAM
 
@@ -190,12 +203,14 @@ class DeepSICNet(nn.Module):
         self.stage2 = SymbolClassifier(m2, hidden2, z_clip=6.0)
 
     def stage2_inputs(self, x: torch.Tensor, labels1: torch.Tensor) -> torch.Tensor:
+        """Normalised stage-2 inputs after cancelling the stage-1 hard decision."""
         s1 = self.points1[labels1]                                  # (N, 2)
         r = (x[:, :2] - self.amp1 * s1) / self.amp2
         snr2 = x[:, 2:3] + 20.0 * math.log10(self.amp2)
         return torch.cat([r, snr2], dim=1)
 
     def forward(self, x: torch.Tensor):
+        """Stage-1 argmax, model-based cancellation, then stage-2 classification."""
         logits1 = self.stage1(x)
         labels1 = logits1.argmax(dim=1)
         logits2 = self.stage2(self.stage2_inputs(x, labels1))
@@ -206,6 +221,7 @@ MODEL_REGISTRY = {"mlp": MLPDetector, "axisnet": AxisNet, "deepsic": DeepSICNet}
 
 
 def build_model(kind: str, **kwargs) -> nn.Module:
+    """Instantiate a detector by registry name (see MODEL_REGISTRY)."""
     try:
         return MODEL_REGISTRY[kind](**kwargs)
     except KeyError:

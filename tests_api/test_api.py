@@ -19,6 +19,7 @@ MAIN_CFG = {"m1": 64, "m2": 256, "alpha1": SCENARIOS["main"].config.alpha1,
 
 
 def test_health_and_system_info(client):
+    """Health probe and system-info capability contract."""
     h = client.get("/api/health")
     assert h.status_code == 200 and h.json()["status"] == "ok"
     info = client.get("/api/system/info").json()
@@ -29,6 +30,7 @@ def test_health_and_system_info(client):
 
 def test_health_alias_and_time_endpoints(client):
     # Compatibility endpoints for local tooling that polls /health and /api/time.
+    """Compatibility /health alias and /api/time payload shape."""
     assert client.get("/health").json()["status"] == "ok"
     t = client.get("/api/time")
     assert t.status_code == 200
@@ -37,6 +39,7 @@ def test_health_alias_and_time_endpoints(client):
 
 
 def test_scenarios_and_validation_geometry(client):
+    """Scenario presets and validation geometry match the engine formulas."""
     scenarios = client.get("/api/scenarios").json()
     assert {s["key"] for s in scenarios} == {"main", "spec", "qpsk", "a090", "a095"}
     detail = client.get("/api/scenarios/main").json()
@@ -55,6 +58,7 @@ def test_scenarios_and_validation_geometry(client):
 
 
 def test_validate_rejects_nonsquare_order(client):
+    """API validation rejects non-square QAM orders with 422."""
     r = client.post("/api/simulations/validate", json={"config": {**MAIN_CFG, "m1": 32}})
     assert r.status_code == 422
 
@@ -87,6 +91,7 @@ def test_live_run_matches_direct_engine(client):
 
 
 def test_sic_trace_identities_in_payload(client):
+    """API SIC trace payload satisfies the cancellation identity."""
     payload = {"config": MAIN_CFG, "snr_db": 40.0, "n_symbols": 4_000, "seed": 3,
                "detectors": ["sic"], "sample_count": 200}
     out = client.post("/api/simulations/run", json=payload).json()
@@ -99,6 +104,7 @@ def test_sic_trace_identities_in_payload(client):
 
 
 def test_dl_detector_requires_matching_config(client):
+    """DL detector runs only under its trained configuration (422 otherwise)."""
     ok = {"config": MAIN_CFG, "snr_db": 30.0, "n_symbols": 2_000, "seed": 1,
           "detectors": ["dl:main/axisnet"], "sample_count": 100}
     r = client.post("/api/simulations/run", json=ok)
@@ -110,6 +116,7 @@ def test_dl_detector_requires_matching_config(client):
 
 
 def test_model_registry_and_inspection(client):
+    """Registry and loaded-checkpoint inspection report real parameters/layers."""
     models = client.get("/api/models").json()
     assert models, "expected registered checkpoints under models/"
     axis = next(m for m in models if m["id"] == "dl:main/axisnet")
@@ -122,6 +129,7 @@ def test_model_registry_and_inspection(client):
 
 
 def test_cached_results_served_verbatim(client):
+    """Cached BER payloads are served identical to disk with provenance."""
     import json as _json
     from pathlib import Path
     on_disk = _json.loads(Path("results/p4_ber_main.json").read_text(encoding="utf-8"))
@@ -132,6 +140,7 @@ def test_cached_results_served_verbatim(client):
 
 
 def test_experiment_crud_duplicate_run_report(client):
+    """Experiment lifecycle: create, run, report, duplicate, archive, delete."""
     created = client.post("/api/experiments", json={
         "name": "Audit probe", "description": "created by tests_api",
         "config": MAIN_CFG, "seed": 7, "scenario_key": "main"}).json()
@@ -160,6 +169,7 @@ def test_experiment_crud_duplicate_run_report(client):
 
 
 def test_sweep_job_lifecycle_and_cancel(client):
+    """BER sweep job completes, exposes its result, and handles unknown ids."""
     job = client.post("/api/sweeps/ber", json={
         "config": MAIN_CFG, "snr_db": [20.0, 40.0], "detectors": ["sic"], "seed": 5,
         "min_errors": 50, "min_symbols": 20_000, "max_symbols": 20_000}).json()
@@ -181,6 +191,7 @@ def test_sweep_job_lifecycle_and_cancel(client):
 
 
 def test_docs_content(client):
+    """Learning-content index and item resolve with the expected maths."""
     idx = client.get("/api/docs/content").json()
     assert any(i["id"] == "sic" for i in idx)
     item = client.get("/api/docs/content/sic").json()

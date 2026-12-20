@@ -1,0 +1,39 @@
+<slide id="methodology">
+  <background color="page-background-alt"/>
+  <text x="60" y="42" width="1160" height="60" font="heading" color="body-text-alt"><p><strong>Evaluation built for repeatability and rare errors</strong></p></text>
+  <shape type="line" x="60" y="118" width="1160" height="0" stroke="accent" stroke-width="2"/>
+  <shape type="rect" x="60" y="156" width="350" height="398" corner-radius="4" fill="#E6EBEF" stroke="divider"/>
+  <shape type="rect" x="60" y="156" width="350" height="6" fill="primary"/>
+  <text x="84" y="181" width="302" height="350" font="body" color="body-text-alt" line-height="1.4">
+    <p><strong>Training set</strong></p>
+    <p>1,000,000 generated symbols</p>
+    <p>SNR sampled uniformly: 0–60 dB</p>
+    <p>80 / 10 / 10 train–validation–test split</p>
+    <p>Fixed seed: 0; datasets cached as NPZ</p>
+    <p>15 checkpoints across five scenarios</p>
+  </text>
+  <shape type="rect" x="465" y="156" width="350" height="398" corner-radius="4" fill="#E6EBEF" stroke="divider"/>
+  <shape type="rect" x="465" y="156" width="350" height="6" fill="accent"/>
+  <text x="489" y="181" width="302" height="350" font="body" color="body-text-alt" line-height="1.4">
+    <p><strong>BER estimation</strong></p>
+    <p>Common random numbers across receivers</p>
+    <p>100,000–600,000 symbols per point</p>
+    <p>At least 300 observed errors per estimate</p>
+    <p>Wilson 95% confidence intervals</p>
+    <p>Curves shown over SNR and power splits</p>
+  </text>
+  <shape type="rect" x="870" y="156" width="350" height="398" corner-radius="4" fill="#E6EBEF" stroke="divider"/>
+  <shape type="rect" x="870" y="156" width="350" height="6" fill="primary"/>
+  <text x="894" y="181" width="302" height="350" font="body" color="body-text-alt" line-height="1.4">
+    <p><strong>Cross-checks</strong></p>
+    <p>Exact semi-analytic theory</p>
+    <p>Gaussian decision-region probabilities</p>
+    <p>Averaged over Rayleigh fading</p>
+    <p>Simulation agrees within 4σ</p>
+    <p>Held-out test split reported separately</p>
+  </text>
+  <shape type="rect" x="60" y="576" width="1160" height="62" corner-radius="4" fill="#F1E8D5" stroke="divider"/>
+  <text x="82" y="588" width="1116" height="38" font="body" color="body-text-alt" anchor="middle"><p><strong>Design principle:</strong> share the channel realizations between detectors so the comparison isolates receiver behavior.</p></text>
+  <text x="60" y="666" width="1100" height="22" font="caption" size="14" color="secondary-text"><p>Monte Carlo and analytic evaluation details from results/summary.md and the evaluation engine.</p></text>
+  <text x="1150" y="666" width="70" height="22" font="caption" size="14" color="secondary-text" align="right"><p>6</p></text>
+</slide>

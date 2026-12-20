@@ -1,3 +1,7 @@
+// Shared presentational primitives (fields, sliders, buttons, badges, stat
+// cards, equations) used by every workspace so controls look and behave
+// consistently. Purely presentational: no data fetching or computation here.
+
 import React from 'react';
 import { HelpCircle } from 'lucide-react';
 import { useLab } from '../context/LabContext';

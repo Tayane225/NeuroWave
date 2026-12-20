@@ -1,7 +1,7 @@
 """Part 2 checkpoints: SIC / joint ML / MAP correctness and agreement with exact theory."""
 import numpy as np
 import pytest
-from conftest import within
+from _helpers import within
 from scipy.special import ndtr
 
 from neurowave.detection import (BitwiseMAPDetector, JointMLDetector, SICDetector, noma_joint_ml_ber,
@@ -14,6 +14,7 @@ ALL = [SICDetector, JointMLDetector, BitwiseMAPDetector]
 
 
 def _ber(det, batch):
+    """BER of a detector on a batch: User 1 at Rx1, User 2 at Rx2."""
     b1, _ = det.detect(batch.y1, batch.h1_est, batch.noise_var)
     _, b2 = det.detect(batch.y2, batch.h2_est, batch.noise_var)
     return np.mean(b1 != batch.bits1), np.mean(b2 != batch.bits2)
@@ -23,6 +24,7 @@ def _ber(det, batch):
 @pytest.mark.parametrize("key", ["main", "qpsk"])
 @pytest.mark.parametrize("det_cls", ALL)
 def test_noiseless_detection_is_error_free_when_separable(key, det_cls, rng):
+    """All classical detectors are error-free without noise on separable allocations."""
     cfg = SCENARIOS[key].config
     b = NomaDownlink(cfg).simulate(50_000, 200.0, rng)
     assert _ber(det_cls(cfg), b) == (0.0, 0.0)
@@ -56,6 +58,7 @@ def test_sic_equals_joint_ml_on_uniform_grid(key, rng):
 
 
 def test_bitwise_map_beats_sic_and_ml_when_constellation_overlaps(rng):
+    """On overlapping constellations MAP beats SIC and is no worse than joint ML."""
     cfg = SCENARIOS["spec"].config
     b = NomaDownlink(cfg).simulate(100_000, 45.0, rng)
     sic, ml, mp = (_ber(d(cfg), b) for d in ALL)
@@ -65,6 +68,7 @@ def test_bitwise_map_beats_sic_and_ml_when_constellation_overlaps(rng):
 
 
 def test_map_llr_signs_and_shapes(rng):
+    """Bitwise-MAP LLR shapes, finiteness, and sign-to-bit consistency."""
     cfg = SCENARIOS["main"].config
     b = NomaDownlink(cfg).simulate(2000, 40.0, rng)
     det = BitwiseMAPDetector(cfg)
@@ -77,6 +81,7 @@ def test_map_llr_signs_and_shapes(rng):
 
 # --------------------------------------------------------------- theory
 def test_qpsk_theory_closed_forms():
+    """QPSK exact BER/SER closed forms reduce to Gaussian Q-function expressions."""
     esn0 = np.logspace(-1, 2, 20)
     assert np.allclose(qam_ber_awgn(4, esn0), 1 - ndtr(np.sqrt(esn0)))
     p = 1 - ndtr(np.sqrt(esn0))
@@ -84,6 +89,7 @@ def test_qpsk_theory_closed_forms():
 
 
 def test_rayleigh_integrator_matches_closed_form():
+    """Rayleigh averaging integrator matches the QPSK closed form."""
     snr_db = np.arange(0, 61, 10.0)
     gb = 10 ** (snr_db / 10) / 2
     closed = 0.5 * (1 - np.sqrt(gb / (1 + gb)))
@@ -93,6 +99,7 @@ def test_rayleigh_integrator_matches_closed_form():
 
 @pytest.mark.parametrize("order,esn0_db", [(64, 18.0), (64, 22.0), (256, 24.0), (256, 28.0)])
 def test_single_user_qam_awgn_monte_carlo(order, esn0_db, rng):
+    """Single-user QAM Monte Carlo agrees with exact AWGN theory (within 4 sigma)."""
     q = SquareQAM(order)
     n = 400_000
     bits = q.random_bits(n, rng)
@@ -103,6 +110,7 @@ def test_single_user_qam_awgn_monte_carlo(order, esn0_db, rng):
 
 @pytest.mark.parametrize("key,snr_db", [("main", 30.0), ("main", 50.0), ("spec", 30.0), ("qpsk", 20.0)])
 def test_sic_and_ml_monte_carlo_match_exact_theory(key, snr_db, rng):
+    """NOMA SIC/Joint-ML Monte Carlo agrees with exact fading-averaged theory."""
     cfg = SCENARIOS[key].config
     n = 300_000
     b = NomaDownlink(cfg).simulate(n, snr_db, rng)
@@ -114,6 +122,7 @@ def test_sic_and_ml_monte_carlo_match_exact_theory(key, snr_db, rng):
 
 
 def test_perfect_sic_bound_is_below_real_sic():
+    """Genie-aided perfect SIC bounds real SIC User-2 BER from below."""
     cfg = SCENARIOS["main"].config
     g = np.logspace(1, 7, 30)
     _, ber2 = noma_sic_ber(cfg, g)

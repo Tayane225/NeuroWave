@@ -1,3 +1,4 @@
+"""API test fixtures: import paths and a session TestClient."""
 import sys
 from pathlib import Path
 
@@ -14,5 +15,6 @@ from app.main import app  # noqa: E402
 
 @pytest.fixture(scope="session")
 def client():
+    """Session-scoped TestClient fixture (runs app startup once)."""
     with TestClient(app) as c:
         yield c

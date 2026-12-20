@@ -38,9 +38,11 @@ def torch_macs_per_symbol(model, n_inputs: int = 3) -> dict:
     trans = {"n": 0}
 
     def lin_hook(mod, inp, out):
+        """Count multiply-accumulates of one Linear layer for the probe batch."""
         macs["n"] += inp[0].shape[0] * mod.in_features * mod.out_features
 
     def four_hook(mod, inp, out):
+        """Count sin/cos evaluations of the Fourier embedding for the probe batch."""
         trans["n"] += inp[0].shape[0] * 2 * mod.freq.numel()
 
     hooks = []

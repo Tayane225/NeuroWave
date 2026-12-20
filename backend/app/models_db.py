@@ -15,14 +15,17 @@ from .db import Base
 
 
 def _uuid() -> str:
+    """Generate a random 32-hex-digit identifier."""
     return uuid.uuid4().hex
 
 
 def _now() -> _dt.datetime:
+    """Current UTC time with timezone (for timestamp columns)."""
     return _dt.datetime.now(_dt.timezone.utc)
 
 
 class Project(Base):
+    """Laboratory project grouping experiments (single default project in v1)."""
     __tablename__ = "projects"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -33,6 +36,7 @@ class Project(Base):
 
 
 class Experiment(Base):
+    """Stored experiment: config/workflow snapshots, seed, status and result reference."""
     __tablename__ = "experiments"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
@@ -55,6 +59,7 @@ class Experiment(Base):
 
 
 class JobRecord(Base):
+    """Persisted background-job record mirroring the in-memory Job state."""
     __tablename__ = "jobs"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)

@@ -1,3 +1,8 @@
+// Global laboratory state: the single SimulationConfig shared by the Studio
+// canvas and the Designer form, the last live run, validation, workflow,
+// selected sample, detectors, models/scenarios and theme. Hooks call the
+// backend API; this module owns the state, components own the rendering.
+
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import type {

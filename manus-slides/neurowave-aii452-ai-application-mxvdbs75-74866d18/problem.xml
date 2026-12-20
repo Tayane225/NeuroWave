@@ -1,0 +1,18 @@
+<slide id="problem">
+  <background color="page-background-alt"/>
+  <shape type="rect" x="60" y="150" width="340" height="510" corner-radius="4" fill="#FFFFFF" stroke="divider"/>
+  <image src="C:/NeuroWave/manus-slides/neurowave-aii452-ai-application-mxvdbs75-74866d18/assets/p1_constellations.png" x="76" y="166" width="308" height="478" fit="contain"/>
+  <text x="440" y="52" width="780" height="96" font="heading" color="body-text-alt"><p><strong>The challenge: recover two users from one waveform</strong></p></text>
+  <shape type="line" x="440" y="152" width="760" height="0" stroke="accent" stroke-width="2"/>
+  <text x="440" y="178" width="780" height="330" font="body" color="body-text-alt" line-height="1.45">
+    <p><strong>1 · Shared resource.</strong> Power-domain NOMA lets two users transmit on the same time and frequency resources; the base station simply adds their signals together.</p>
+    <p space-before="14"><strong>2 · Interference by design.</strong> Each receiver sees the other user as interference. A classical receiver cancels it in stages, so every decision depends on the previous one.</p>
+    <p space-before="14"><strong>3 · High-order modulation.</strong> With 64-QAM for the weak user and 256-QAM for the strong user, decision regions become dense and the cancellation error becomes decisive.</p>
+  </text>
+  <shape type="rect" x="440" y="512" width="780" height="132" corner-radius="4" fill="#E6EBEF" stroke="divider"/>
+  <text x="464" y="528" width="732" height="100" font="body" color="body-text-alt" line-height="1.4">
+    <p><strong>Project question.</strong> Can a neural detector match principled classical baselines, and does its advantage depend on the power allocation rather than on raw network capacity?</p>
+  </text>
+  <text x="60" y="676" width="300" height="22" font="caption" size="14" color="primary"><p>Fig. 1 — constellation views, project engine</p></text>
+  <text x="1150" y="676" width="70" height="22" font="caption" size="14" color="primary" align="right"><p>2</p></text>
+</slide>

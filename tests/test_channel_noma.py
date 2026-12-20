@@ -10,6 +10,7 @@ from neurowave.system import (NomaConfig, NomaDownlink, allocation_report, compo
 
 @pytest.mark.parametrize("key", ["main", "spec", "qpsk"])
 def test_superimposed_power_is_alpha1_plus_alpha2(key, rng):
+    """Superposition power splits exactly as alpha1 + alpha2."""
     cfg = SCENARIOS[key].config
     sysm = NomaDownlink(cfg)
     # exact over the full constellation ...
@@ -22,6 +23,7 @@ def test_superimposed_power_is_alpha1_plus_alpha2(key, rng):
 
 
 def test_noise_variance_matches_snr_definition(rng):
+    """Empirical noise variance matches sigma^2 = P*10^(-SNR/10); circular symmetry holds."""
     sysm = NomaDownlink(NomaConfig())
     for snr_db in (0.0, 10.0, 25.0):
         b = sysm.simulate(300_000, snr_db, rng, fading="awgn")
@@ -33,6 +35,7 @@ def test_noise_variance_matches_snr_definition(rng):
 
 
 def test_rayleigh_statistics(rng):
+    """Rayleigh fading: unit mean power, exponential |h|^2, uniform phase."""
     h = rayleigh_fading(500_000, rng)
     assert np.mean(np.abs(h) ** 2) == pytest.approx(1.0, rel=0.01)
     # |h|^2 ~ Exp(1): P(|h|^2 < 0.1) = 1 - e^-0.1
@@ -43,6 +46,7 @@ def test_rayleigh_statistics(rng):
 
 
 def test_block_fading_holds_coefficient_per_frame(rng):
+    """Block fading holds one coefficient constant per frame."""
     h = rayleigh_fading(1000, rng, frame_len=50)
     blocks = h.reshape(20, 50)
     assert np.all(blocks == blocks[:, :1])
@@ -50,11 +54,13 @@ def test_block_fading_holds_coefficient_per_frame(rng):
 
 
 def test_rician_power(rng):
+    """Rician fading keeps unit mean power."""
     h = rician_fading(300_000, rng, k_factor_db=10.0)
     assert np.mean(np.abs(h) ** 2) == pytest.approx(1.0, rel=0.01)
 
 
 def test_received_signal_model(rng):
+    """Received samples follow y = h*x + n with perfect-CSI estimates equal to h."""
     cfg = SCENARIOS["main"].config
     b = NomaDownlink(cfg).simulate(10_000, 30.0, rng)
     assert np.allclose(b.x, cfg.amp1 * b.s1 + cfg.amp2 * b.s2)
@@ -63,11 +69,13 @@ def test_received_signal_model(rng):
 
 
 def test_ls_channel_estimation_error_variance(rng):
+    """LS estimation error variance equals sigma^2 / n_pilots."""
     b = NomaDownlink(NomaConfig()).simulate(400_000, 20.0, rng, csi="ls", n_pilots=4)
     assert np.mean(np.abs(b.h1_est - b.h1) ** 2) == pytest.approx(0.01 / 4, rel=0.02)
 
 
 def test_power_allocation_geometry():
+    """Separability/uniform-grid thresholds and guard-margin sign change."""
     a_sep = separability_alpha1(64, 256)
     a_uni = uniform_grid_alpha1(64, 256)
     assert a_sep == pytest.approx(225 * 63 / 255 / (1 + 225 * 63 / 255))
@@ -83,6 +91,7 @@ def test_power_allocation_geometry():
 
 
 def test_uniform_grid_maximises_min_distance():
+    """The uniform-grid allocation maximises composite min distance."""
     a_uni = uniform_grid_alpha1(64, 256)
     d_uni = composite_min_distance(NomaConfig(alpha1=a_uni))
     for a in np.linspace(0.9, 0.999, 60):

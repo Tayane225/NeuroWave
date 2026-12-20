@@ -46,6 +46,7 @@ class SquareQAM:
     """Unit-average-energy square M-QAM (M = 4, 16, 64, 256, ...) with Gray mapping."""
 
     def __init__(self, order: int):
+        """Build Gray-coded square QAM of the given order (must be 4^n, E|s|^2 = 1)."""
         k = int(round(np.log2(order)))
         if order < 4 or 2 ** k != order or k % 2:
             raise ValueError(f"square QAM needs M = 4^n (4, 16, 64, 256, ...), got {order}")
@@ -75,13 +76,16 @@ class SquareQAM:
     # ------------------------------------------------------------------ naming
     @property
     def name(self) -> str:
+        """Human-readable constellation name (QPSK for order 4, else M-QAM)."""
         return "QPSK" if self.order == 4 else f"{self.order}-QAM"
 
     def __repr__(self) -> str:
+        """Compact representation, e.g. SquareQAM(64)."""
         return f"SquareQAM({self.order})"
 
     # ------------------------------------------------------------- bits <-> idx
     def random_bits(self, n: int, rng: np.random.Generator) -> np.ndarray:
+        """Draw uniform random bit blocks for this constellation."""
         return rng.integers(0, 2, size=(n, self.bits_per_symbol), dtype=np.uint8)
 
     def bits_to_axis_indices(self, bits: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -92,9 +96,11 @@ class SquareQAM:
         return i_idx, q_idx
 
     def axis_indices_to_bits(self, i_idx: np.ndarray, q_idx: np.ndarray) -> np.ndarray:
+        """PAM level indices -> Gray bit labels on both axes."""
         return np.concatenate([self.axis_bits[i_idx], self.axis_bits[q_idx]], axis=-1)
 
     def axis_indices_to_symbols(self, i_idx: np.ndarray, q_idx: np.ndarray) -> np.ndarray:
+        """PAM level indices -> complex constellation symbols."""
         return self.axis_levels[i_idx] + 1j * self.axis_levels[q_idx]
 
     def bits_to_labels(self, bits: np.ndarray) -> np.ndarray:
@@ -102,6 +108,7 @@ class SquareQAM:
         return bits_to_int(bits)
 
     def labels_to_bits(self, labels: np.ndarray) -> np.ndarray:
+        """Integer symbol labels -> MSB-first bit arrays."""
         return int_to_bits(labels, self.bits_per_symbol)
 
     # ----------------------------------------------------------- (de)modulation
@@ -118,4 +125,5 @@ class SquareQAM:
         return self.axis_indices_to_bits(self.decide_axis(z.real), self.decide_axis(z.imag))
 
     def demodulate_symbols(self, z: np.ndarray) -> np.ndarray:
+        """Hard ML decisions as constellation symbols (nearest point per axis)."""
         return self.axis_indices_to_symbols(self.decide_axis(z.real), self.decide_axis(z.imag))

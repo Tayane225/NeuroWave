@@ -14,6 +14,7 @@ torch.set_num_threads(2)
 
 
 def test_dataset_generation_and_split():
+    """Dataset shapes, split sizes, input/label formats and seed reproducibility."""
     cfg = SCENARIOS["main"].config
     ds = generate_dataset(cfg, 10_000, (0, 60), seed=3, chunk=4000)
     assert len(ds) == 10_000 and ds.bits1.shape == (10_000, 6) and ds.bits2.shape == (10_000, 8)
@@ -29,6 +30,7 @@ def test_dataset_generation_and_split():
 
 
 def test_csi_inputs_are_equalised_samples(rng):
+    """CSI inputs are [Re z, Im z, effective SNR] with z = y/h."""
     cfg = SCENARIOS["main"].config
     b = NomaDownlink(cfg).simulate(1000, 200.0, rng)
     x = csi_inputs(b.y1, b.h1, b.noise_var)
@@ -48,6 +50,7 @@ def test_axisnet_output_order_follows_iq_symmetry():
 
 
 def test_model_shapes():
+    """MLP/DeepSIC output shapes for CSI and no-CSI configurations."""
     x = torch.randn(10, 3)
     assert MLPDetector(6, 8).forward(x).shape == (10, 14)
     assert MLPDetector(6, 8, input_kind="no_csi").forward(x[:, :2]).shape == (10, 14)
@@ -57,6 +60,7 @@ def test_model_shapes():
 
 
 def test_deepsic_cancellation_with_correct_decisions(rng):
+    """DeepSIC stage-2 inputs recover s2 exactly under correct stage-1 decisions."""
     cfg = SCENARIOS["main"].config
     b = NomaDownlink(cfg).simulate(500, 200.0, rng)
     net = DeepSICNet(64, 256, cfg.amp1, cfg.amp2)
@@ -92,6 +96,7 @@ def test_small_network_learns_qpsk_noma(tmp_path):
 
 
 def test_deepsic_detector_wrapper_outputs_bits(rng):
+    """DeepSICDetector wrapper emits valid bit arrays of the right shape."""
     cfg = SCENARIOS["main"].config
     b = NomaDownlink(cfg).simulate(100, 30.0, rng)
     det = DeepSICDetector(DeepSICNet(64, 256, cfg.amp1, cfg.amp2), cfg)

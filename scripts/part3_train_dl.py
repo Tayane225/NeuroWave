@@ -32,11 +32,13 @@ from neurowave.utils import DATA, LOGS, MODELS, make_logger  # noqa: E402
 
 
 def dataset_path(scenario, n, snr, csi, n_pilots, seed) -> Path:
+    """Cache path for a training dataset (scenario/size/SNR/CSI/seed tag)."""
     tag = f"{scenario}_n{n}_snr{snr[0]:g}-{snr[1]:g}_{csi}{n_pilots if csi == 'ls' else ''}_s{seed}"
     return DATA / f"{tag}.npz"
 
 
 def load_or_generate(scenario, config, n, snr, csi, n_pilots, seed, log, cache=True) -> DetectionDataset:
+    """Load a cached dataset or generate and cache it."""
     path = dataset_path(scenario, n, snr, csi, n_pilots, seed)
     if cache and path.exists():
         log(f"loading dataset {path.name}")
@@ -63,6 +65,7 @@ def test_metrics(detectors, test: DetectionDataset) -> dict:
 
 
 def main(argv=None):
+    """CLI entry point: generate data, train one detector, test and checkpoint it."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--scenario", default="main")
     p.add_argument("--model", default="axisnet", choices=sorted(MODEL_SPECS))

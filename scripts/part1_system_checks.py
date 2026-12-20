@@ -28,6 +28,7 @@ from neurowave.utils import FIGURES, RESULTS, make_logger, save_json  # noqa: E4
 
 
 def check_modulation(n, rng, log):
+    """Checkpoint 1: energy, Gray property and round-trip per QAM order."""
     rows = {}
     for order in (4, 16, 64, 256):
         q = SquareQAM(order)
@@ -51,6 +52,7 @@ def check_modulation(n, rng, log):
 
 
 def check_superposition(n, rng, log):
+    """Checkpoint 2: superposition power and allocation geometry per scenario."""
     rows = {}
     for key in ("main", "spec", "qpsk"):
         cfg = SCENARIOS[key].config
@@ -73,6 +75,7 @@ def check_superposition(n, rng, log):
 
 
 def check_channel(n, rng, log):
+    """Checkpoint 3: noise variance follows the SNR definition; Rayleigh statistics."""
     sysm = NomaDownlink(NomaConfig())
     rows = {}
     for snr in (0.0, 20.0, 40.0):
@@ -92,6 +95,7 @@ def check_channel(n, rng, log):
 
 
 def figures(rng, n_cloud):
+    """Generate the Part-1 constellation and power-geometry figures."""
     q64, q256 = SquareQAM(64), SquareQAM(256)
     main, spec = SCENARIOS["main"].config, SCENARIOS["spec"].config
     sm, ss = NomaDownlink(main), NomaDownlink(spec)
@@ -156,6 +160,7 @@ def figures(rng, n_cloud):
 
 
 def main(argv=None):
+    """CLI entry point: run all Part-1 checks and figures."""
     p = argparse.ArgumentParser()
     p.add_argument("--quick", action="store_true")
     args = p.parse_args(argv)

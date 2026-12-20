@@ -1,0 +1,33 @@
+<slide id="detectors">
+  <background color="page-background-alt"/>
+  <text x="60" y="42" width="1160" height="60" font="heading" color="body-text-alt"><p><strong>A fair benchmark, not a single-model demo</strong></p></text>
+  <shape type="line" x="60" y="118" width="1160" height="0" stroke="accent" stroke-width="2"/>
+  <text x="60" y="140" width="1160" height="36" font="caption" size="16" color="secondary-text"><p>Seven receiver strategies tested under the same channel, power allocation and Monte Carlo symbols.</p></text>
+  <shape type="rect" x="60" y="188" width="1160" height="52" fill="#E6EBEF" stroke="divider"/>
+  <text x="82" y="194" width="248" height="38" font="body" color="primary" anchor="middle"><p><strong>RECEIVER</strong></p></text>
+  <text x="354" y="194" width="840" height="38" font="body" color="primary" anchor="middle"><p><strong>ROLE IN THE STUDY</strong></p></text>
+  <shape type="line" x="60" y="240" width="1160" height="0" stroke="divider" stroke-width="1"/>
+  <text x="82" y="246" width="248" height="50" font="body" color="body-text-alt" anchor="middle"><p><strong>Hard SIC</strong></p></text>
+  <text x="354" y="246" width="840" height="50" font="body" color="body-text-alt" anchor="middle"><p>Practical successive decoding; hard decisions and reconstructed cancellation.</p></text>
+  <shape type="line" x="60" y="296" width="1160" height="0" stroke="divider" stroke-width="1"/>
+  <text x="82" y="302" width="248" height="50" font="body" color="body-text-alt" anchor="middle"><p><strong>Joint ML</strong></p></text>
+  <text x="354" y="302" width="840" height="50" font="body" color="body-text-alt" anchor="middle"><p>Exhaustive nearest-point search over the joint 64 × 256 constellation.</p></text>
+  <shape type="line" x="60" y="352" width="1160" height="0" stroke="divider" stroke-width="1"/>
+  <text x="82" y="358" width="248" height="50" font="body" color="body-text-alt" anchor="middle"><p><strong>Bitwise MAP</strong></p></text>
+  <text x="354" y="358" width="840" height="50" font="body" color="body-text-alt" anchor="middle"><p>Exact bit posteriors; BER-optimal reference for the specified channel model.</p></text>
+  <shape type="line" x="60" y="408" width="1160" height="0" stroke="divider" stroke-width="1"/>
+  <text x="82" y="414" width="248" height="50" font="body" color="body-text-alt" anchor="middle"><p><strong>MLP 2 × 64</strong></p></text>
+  <text x="354" y="414" width="840" height="50" font="body" color="body-text-alt" anchor="middle"><p>Compact fully connected model reflecting the specification baseline.</p></text>
+  <shape type="line" x="60" y="464" width="1160" height="0" stroke="divider" stroke-width="1"/>
+  <text x="82" y="470" width="248" height="50" font="body" color="body-text-alt" anchor="middle"><p><strong>MLP 3 × 256</strong></p></text>
+  <text x="354" y="470" width="840" height="50" font="body" color="body-text-alt" anchor="middle"><p>Higher-capacity neural baseline, used to test whether size alone is enough.</p></text>
+  <shape type="line" x="60" y="520" width="1160" height="0" stroke="divider" stroke-width="1"/>
+  <text x="82" y="526" width="248" height="50" font="body" color="body-text-alt" anchor="middle"><p><strong>DeepSIC</strong></p></text>
+  <text x="354" y="526" width="840" height="50" font="body" color="body-text-alt" anchor="middle"><p>Learned iterative receiver: predict User 1, cancel, then predict User 2.</p></text>
+  <shape type="line" x="60" y="576" width="1160" height="0" stroke="accent" stroke-width="2"/>
+  <shape type="rect" x="60" y="578" width="1160" height="56" fill="#F1E8D5"/>
+  <text x="82" y="582" width="248" height="48" font="body" color="body-text-alt" anchor="middle"><p><strong>AxisNet · proposed</strong></p></text>
+  <text x="354" y="582" width="840" height="48" font="body" color="body-text-alt" anchor="middle"><p>Structure-aware shared I/Q detector conditioned on effective SNR.</p></text>
+  <text x="60" y="656" width="1100" height="24" font="caption" size="14" color="secondary-text"><p>Methods and model variants follow the repository’s detector registry and research report.</p></text>
+  <text x="1150" y="656" width="70" height="24" font="caption" size="14" color="secondary-text" align="right"><p>4</p></text>
+</slide>

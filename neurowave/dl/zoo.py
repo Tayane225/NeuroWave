@@ -13,6 +13,7 @@ __all__ = ["ModelSpec", "MODEL_SPECS", "model_kwargs_for"]
 
 @dataclass(frozen=True)
 class ModelSpec:
+    """Named detector variant: architecture kind, constructor kwargs and training recipe."""
     kind: str                       # key of models.MODEL_REGISTRY
     display_name: str
     kwargs: dict = field(default_factory=dict)

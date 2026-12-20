@@ -41,6 +41,7 @@ def repeat_per_frame(values: np.ndarray, n: int, frame_len: int) -> np.ndarray:
 
 
 def _n_frames(n: int, frame_len: int) -> int:
+    """Number of frames needed for n symbols at the given frame length."""
     if frame_len < 1:
         raise ValueError("frame_len must be >= 1")
     return -(-n // frame_len)

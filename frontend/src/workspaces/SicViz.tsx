@@ -1,3 +1,7 @@
+// SIC Visualization workspace: the 7 SIC steps driven by the backend
+// trace() fields of the last live run, with cancellation-quality counters
+// and the cached error-propagation study at the nearest SNR.
+
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../api/client';

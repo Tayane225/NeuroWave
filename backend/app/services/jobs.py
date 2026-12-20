@@ -23,11 +23,13 @@ from . import engine_service
 
 
 def _now():
+    """Current UTC time with timezone."""
     return _dt.datetime.now(_dt.timezone.utc)
 
 
 @dataclass
 class Job:
+    """In-memory background job: status, event log, cancellation flag and DB mirror."""
     id: str
     kind: str
     experiment_id: str | None
@@ -43,6 +45,7 @@ class Job:
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
     def event(self, payload: dict) -> None:
+        """Append an event, refresh progress for epoch events, then persist."""
         with self._lock:
             self.events.append({"t": time.time(), **payload})
             if payload.get("type") == "epoch":
@@ -50,6 +53,7 @@ class Job:
         self._persist()
 
     def set_status(self, status: str, error: str | None = None, result_path: str | None = None) -> None:
+        """Transition status (timestamps/error/result), then persist."""
         with self._lock:
             self.status = status
             if error:
@@ -63,6 +67,7 @@ class Job:
         self._persist()
 
     def _persist(self) -> None:
+        """Mirror the in-memory job state into the jobs table (best-effort)."""
         try:
             with SessionLocal() as db:
                 row = db.get(JobRecord, self.id)
@@ -78,6 +83,7 @@ class Job:
             pass  # in-memory state stays authoritative for this process
 
     def view(self, since: int = 0) -> dict:
+        """JSON view of the job, optionally only events since a given offset."""
         with self._lock:
             return {
                 "id": self.id, "kind": self.kind, "experiment_id": self.experiment_id,
@@ -92,12 +98,15 @@ class Job:
 
 
 class JobManager:
+    """Owns jobs and a small thread pool; persists status transitions to SQLite."""
     def __init__(self) -> None:
+        """Initialise the job registry and the worker pool."""
         self._jobs: dict[str, Job] = {}
         self._lock = threading.Lock()
         self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="nw-job")
 
     def create(self, kind: str, experiment_id: str | None) -> Job:
+        """Register a new queued job in memory and in the database."""
         job = Job(id=uuid.uuid4().hex, kind=kind, experiment_id=experiment_id)
         with self._lock:
             self._jobs[job.id] = job
@@ -107,10 +116,12 @@ class JobManager:
         return job
 
     def get(self, job_id: str) -> Job | None:
+        """Look up a job by id (None if unknown)."""
         with self._lock:
             return self._jobs.get(job_id)
 
     def cancel(self, job_id: str) -> Job | None:
+        """Request cancellation (engine hooks poll the event between work units)."""
         job = self.get(job_id)
         if job is not None:
             job.cancel_event.set()
@@ -118,7 +129,9 @@ class JobManager:
         return job
 
     def submit(self, job: Job, fn) -> None:
+        """Schedule a worker; settle completion/failure/cancellation afterwards."""
         def runner():
+            """Thread body: run the worker and settle the job's final status."""
             job.set_status("running")
             try:
                 fn(job)
@@ -138,6 +151,7 @@ JOBS = JobManager()
 
 # --------------------------------------------------------------------- workers
 def _save_run_json(job_id: str, payload: dict) -> Path:
+    """Write a sweep result payload to platform_data/runs/<job_id>.json."""
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     path = RUNS_DIR / f"{job_id}.json"
     path.write_text(json.dumps(payload, default=float), encoding="utf-8")
@@ -145,6 +159,7 @@ def _save_run_json(job_id: str, payload: dict) -> Path:
 
 
 def sweep_worker(job: Job, req: SweepRequest) -> None:
+    """Worker: run ber_vs_snr in the job thread, streaming log events."""
     from neurowave.evaluation import ber_vs_snr
 
     cfg_in: SimulationConfigIn = req.config
@@ -165,11 +180,13 @@ def sweep_worker(job: Job, req: SweepRequest) -> None:
 
 
 def _dataset_cache_path(req: TrainingRequest, n: int, snr: tuple) -> Path:
+    """Cache filename for a training dataset (mirrors scripts/part3_train_dl.py)."""
     tag = f"{req.scenario}_n{n}_snr{snr[0]:g}-{snr[1]:g}_{req.csi}{req.n_pilots if req.csi == 'ls' else ''}_s{req.seed}"
     return DATA_DIR / f"{tag}.npz"
 
 
 def training_worker(job: Job, req: TrainingRequest) -> None:
+    """Worker: generate/load data, train, evaluate and checkpoint a detector."""
     import numpy as np
     import torch
 
@@ -219,6 +236,7 @@ def training_worker(job: Job, req: TrainingRequest) -> None:
                       lr=req.lr or spec.lr, patience=spec.patience, seed=req.seed, threads=req.threads)
 
     def on_epoch(entry):
+        """Forward one epoch of training metrics as a job event."""
         job.event({"type": "epoch", "model": name, **entry})
 
     log = lambda m: job.event({"type": "log", "message": m})  # noqa: E731

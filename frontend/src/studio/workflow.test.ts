@@ -1,3 +1,6 @@
+// Unit tests for the pure workflow-graph logic (validation, detector
+// derivation) in ./workflow — no rendering, runs in plain Vitest/node.
+
 import { describe, expect, it } from 'vitest';
 import { defaultWorkflow } from './defaultWorkflow';
 import { detectorsFromWorkflow, validateWorkflow, type GraphLike } from './workflow';

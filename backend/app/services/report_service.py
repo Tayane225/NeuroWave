@@ -15,6 +15,7 @@ from ..schemas import SimulationConfigIn
 
 
 def _fmt(v) -> str:
+    """Compact cell formatting for report tables."""
     if v is None:
         return "—"
     if isinstance(v, float):
@@ -23,6 +24,7 @@ def _fmt(v) -> str:
 
 
 def build_report(experiment: dict, run_result: dict | None) -> str:
+    """Build the Markdown report from an experiment snapshot and optional run result."""
     cfg = SimulationConfigIn(**experiment["config"])
     alloc = engine_service.validate_config(cfg)["allocation"]
     L: list[str] = []

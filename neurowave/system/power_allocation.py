@@ -38,6 +38,7 @@ __all__ = [
 
 
 def _ratio_to_alpha1(ratio: float) -> float:
+    """Convert a power ratio alpha1/alpha2 into alpha1."""
     return ratio / (1.0 + ratio)
 
 

@@ -1,3 +1,7 @@
+// Performance Analysis workspace: cached-study charts/tables (BER vs SNR,
+// power sweep, complexity, error propagation) and live-run/sweep results,
+// with Plotly PNG/SVG export and CSV download of the served data.
+
 import { useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { api } from '../api/client';

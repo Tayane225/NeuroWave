@@ -41,6 +41,7 @@ TRAIN_PLAN = [
 
 
 def run(cmd: list[str]) -> None:
+    """Run one pipeline stage as a subprocess with timing output."""
     print(">>", " ".join(cmd), flush=True)
     t = time.time()
     subprocess.run(cmd, check=True, cwd=ROOT)
@@ -48,6 +49,7 @@ def run(cmd: list[str]) -> None:
 
 
 def stage_train(quick: bool, retrain: bool) -> None:
+    """Train every missing checkpoint of the training queue."""
     for scenario, model, name, extra in TRAIN_PLAN:
         ckpt = ROOT / "models" / ("quick" if quick else "") / scenario / f"{name}.pt"
         if ckpt.exists() and not retrain:
@@ -60,6 +62,7 @@ def stage_train(quick: bool, retrain: bool) -> None:
 
 
 def main() -> None:
+    """CLI entry point: reproduce the full pipeline stage by stage."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--stage", nargs="+", default=["part1", "part2", "train", "part4"],
                    choices=["part1", "part2", "train", "part4"])

@@ -11,6 +11,7 @@ BER_SCENARIOS = ("main", "spec", "qpsk")
 
 
 def _load(name: str) -> dict:
+    """Load a cached results JSON (EngineError with regeneration hint if missing)."""
     path = RESULTS_DIR / name
     if not path.exists():
         raise EngineError(f"cached result not available: results/{name} "
@@ -19,6 +20,7 @@ def _load(name: str) -> dict:
 
 
 def ber_result(scenario: str) -> dict:
+    """Cached BER study for a scenario, verbatim, with provenance."""
     if scenario not in BER_SCENARIOS:
         raise EngineError(f"unknown BER scenario {scenario!r}; choose from {list(BER_SCENARIOS)}")
     data = _load(f"p4_ber_{scenario}.json")
@@ -28,18 +30,21 @@ def ber_result(scenario: str) -> dict:
 
 
 def alpha_result() -> dict:
+    """Cached power-allocation sweep, verbatim, with provenance."""
     return {"source_file": "results/p4_alpha.json",
             "provenance": "cached power-allocation sweep (exact theory + Monte Carlo)",
             "result": _load("p4_alpha.json")}
 
 
 def complexity_result() -> dict:
+    """Cached complexity study, verbatim, with provenance."""
     return {"source_file": "results/p4_complexity.json",
             "provenance": "cached complexity study (parameter/op counts + measured CPU latency)",
             "result": _load("p4_complexity.json")}
 
 
 def error_propagation_result() -> dict:
+    """Cached SIC error-propagation study, verbatim, with provenance."""
     return {"source_file": "results/part2_error_propagation.json",
             "provenance": "cached SIC error-propagation analysis (scripts/part2_sic_baseline.py)",
             "result": _load("part2_error_propagation.json")}

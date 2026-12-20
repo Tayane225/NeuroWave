@@ -1,0 +1,37 @@
+<slide id="system_model">
+  <background color="page-background"/>
+  <text x="60" y="42" width="1160" height="60" font="heading" color="body-text"><p><strong>The wireless system in one equation</strong></p></text>
+  <shape type="line" x="60" y="118" width="1160" height="0" stroke="accent" stroke-width="2"/>
+  <shape type="rect" x="60" y="150" width="1160" height="110" corner-radius="4" fill="card-surface" stroke="divider"/>
+  <text x="88" y="169" width="1100" height="74" font="data" size="25" color="accent" align="center" anchor="middle" line-height="1.35">
+    <p>x = √(α₁P)s₁ + √(α₂P)s₂,     α₁ + α₂ = 1</p>
+    <p>yᵢ = hᵢx + nᵢ</p>
+  </text>
+  <shape type="rect" x="60" y="286" width="500" height="144" corner-radius="4" fill="#1C2433" stroke="divider"/>
+  <shape type="rect" x="60" y="286" width="6" height="144" fill="accent"/>
+  <text x="88" y="303" width="440" height="112" font="body" color="body-text" line-height="1.4">
+    <p><strong>User 1 · weak channel</strong></p>
+    <p>64-QAM · larger power share α₁</p>
+    <p>Receiver may decode first and cancel</p>
+  </text>
+  <shape type="rect" x="590" y="286" width="500" height="144" corner-radius="4" fill="#1C2433" stroke="divider"/>
+  <shape type="rect" x="590" y="286" width="6" height="144" fill="primary"/>
+  <text x="618" y="303" width="440" height="112" font="body" color="body-text" line-height="1.4">
+    <p><strong>User 2 · strong channel</strong></p>
+    <p>256-QAM · remaining power α₂ = 1 − α₁</p>
+    <p>Higher channel quality enables SIC ordering</p>
+  </text>
+  <text x="60" y="456" width="1160" height="35" font="caption" size="16" color="secondary-text"><p>Flat fading channel hᵢ; complex AWGN nᵢ. Default study: Rayleigh fading and perfect receiver CSI.</p></text>
+  <shape type="rect" x="60" y="504" width="1160" height="116" corner-radius="4" fill="none" stroke="divider"/>
+  <shape type="line" x="126" y="601" width="176" height="0" stroke="accent" stroke-width="3" arrow-end="arrow"/>
+  <shape type="line" x="348" y="601" width="176" height="0" stroke="primary" stroke-width="3" arrow-end="arrow"/>
+  <shape type="line" x="570" y="601" width="176" height="0" stroke="accent" stroke-width="3" arrow-end="arrow"/>
+  <shape type="line" x="792" y="601" width="176" height="0" stroke="primary" stroke-width="3" arrow-end="arrow"/>
+  <text x="72" y="519" width="116" height="38" font="caption" size="15" color="body-text" align="center" anchor="middle"><p>User symbols</p></text>
+  <text x="304" y="519" width="100" height="38" font="caption" size="15" color="body-text" align="center" anchor="middle"><p>Power sum</p></text>
+  <text x="526" y="519" width="100" height="38" font="caption" size="15" color="body-text" align="center" anchor="middle"><p>Fading</p></text>
+  <text x="748" y="519" width="100" height="38" font="caption" size="15" color="body-text" align="center" anchor="middle"><p>Noise</p></text>
+  <text x="976" y="519" width="220" height="38" font="caption" size="15" color="body-text" align="center" anchor="middle"><p>Receiver observation yᵢ</p></text>
+  <text x="60" y="656" width="1120" height="24" font="caption" size="14" color="secondary-text"><p>Signal model follows the project engine; SNR = 10 log₁₀(P/σ²), with σ² per complex symbol.</p></text>
+  <text x="1150" y="656" width="70" height="24" font="caption" size="14" color="secondary-text" align="right"><p>3</p></text>
+</slide>

@@ -144,8 +144,10 @@ CONTENT: dict[str, dict] = {
 
 
 def get_content(key: str) -> dict | None:
+    """Learning item by key, or None if unknown."""
     return CONTENT.get(key)
 
 
 def list_content() -> list[dict]:
+    """Topic index (id + title) for the Documentation workspace."""
     return [{"id": k, "title": v["title"]} for k, v in CONTENT.items()]

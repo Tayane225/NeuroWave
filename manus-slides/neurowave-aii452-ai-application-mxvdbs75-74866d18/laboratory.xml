@@ -1,0 +1,15 @@
+<slide id="laboratory">
+  <background color="page-background"/>
+  <text x="60" y="42" width="1160" height="60" font="heading" color="body-text"><p><strong>A real interactive lab around the research engine</strong></p></text>
+  <shape type="line" x="60" y="118" width="1160" height="0" stroke="accent" stroke-width="2"/>
+  <text x="60" y="138" width="1160" height="44" font="body" color="body-text"><p>One reproducible Python engine supports a simulation API and a visual research workspace.</p></text>
+  <shape type="rect" x="60" y="194" width="520" height="403" corner-radius="4" fill="#FFFFFF" stroke="divider"/>
+  <image src="C:/NeuroWave/manus-slides/neurowave-aii452-ai-application-mxvdbs75-74866d18/assets/01-overview.jpeg" x="60" y="194" width="520" height="403" fit="contain"/>
+  <shape type="rect" x="700" y="194" width="520" height="403" corner-radius="4" fill="#FFFFFF" stroke="divider"/>
+  <image src="C:/NeuroWave/manus-slides/neurowave-aii452-ai-application-mxvdbs75-74866d18/assets/02-studio.jpeg" x="700" y="194" width="520" height="403" fit="contain"/>
+  <text x="60" y="606" width="520" height="32" font="caption" size="16" color="accent" align="center"><p><strong>OVERVIEW · PROJECT DASHBOARD</strong></p></text>
+  <text x="700" y="606" width="520" height="32" font="caption" size="16" color="accent" align="center"><p><strong>SIMULATION STUDIO · PARAMETERIZED RUNS</strong></p></text>
+  <text x="60" y="642" width="1160" height="42" font="caption" size="15" color="secondary-text" align="center"><p>Python engine → FastAPI (validation, runs, SSE jobs, SQLite) → React + TypeScript UI. The frontend visualizes backend results; it never recomputes BER.</p></text>
+  <text x="60" y="690" width="1080" height="18" font="caption" size="14" color="secondary-text"><p>Authentic application screenshots from docs/screenshots/</p></text>
+  <text x="1150" y="680" width="70" height="22" font="caption" size="14" color="secondary-text" align="right"><p>9</p></text>
+</slide>

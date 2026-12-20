@@ -45,6 +45,7 @@ _FALLBACK = [dict(color=c, marker=m, ls="-") for c, m in zip(SERIES, "osv^DPXh")
 
 
 def style_for(name: str, i: int = 0) -> dict:
+    """Deterministic colour/marker/line-style for a detector name (stable across figures)."""
     if name in STYLES:
         return STYLES[name]
     for key, st in STYLES.items():          # variants such as "NeuroWave AxisNet [ls1]"
@@ -54,6 +55,7 @@ def style_for(name: str, i: int = 0) -> dict:
 
 
 def apply_style() -> None:
+    """Apply the shared figure style (colours, grids, fonts) to matplotlib rcParams."""
     plt.rcParams.update({
         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
         "axes.edgecolor": INK_3, "axes.labelcolor": INK, "axes.titlecolor": INK,
@@ -67,6 +69,7 @@ def apply_style() -> None:
 
 
 def _draw(ax, x, y, name, i, **over):
+    """Draw one detector curve on a log-y axis, masking non-positive BER values."""
     st = dict(style_for(name, i))
     st.update(over)
     y = np.asarray(y, dtype=float)
@@ -227,6 +230,7 @@ def plot_training_histories(histories: dict[str, dict], path: str | Path, title:
 
 
 def _save(fig, path) -> None:
+    """Save a figure tight-cropped to path and close it."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, bbox_inches="tight")

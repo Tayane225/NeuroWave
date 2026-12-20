@@ -23,6 +23,7 @@ def make_logger(path: str | Path | None = None):
         fh = open(path, "a", encoding="utf-8")
 
     def log(msg: str = "") -> None:
+        """Timestamped log sink: print and optionally append to a file."""
         line = f"{time.strftime('%H:%M:%S')}  {msg}"
         print(line, flush=True)
         if fh is not None:
@@ -33,6 +34,7 @@ def make_logger(path: str | Path | None = None):
 
 
 def _to_jsonable(o):
+    """Convert numpy values to JSON-native Python types (recursive)."""
     if isinstance(o, np.ndarray):
         return o.tolist()
     if isinstance(o, (np.floating, np.integer, np.bool_)):
@@ -43,11 +45,13 @@ def _to_jsonable(o):
 
 
 def save_json(obj, path: str | Path) -> None:
+    """Write an object as indented JSON (creates parent directories)."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=2, default=_to_jsonable)
 
 
 def load_json(path: str | Path):
+    """Read a JSON file written by save_json()."""
     with open(path, encoding="utf-8") as f:
         return json.load(f)

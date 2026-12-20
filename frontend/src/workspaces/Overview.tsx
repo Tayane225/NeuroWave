@@ -1,3 +1,7 @@
+// Overview dashboard: platform status, headline cached BER results, quick
+// actions and the last live run summary. All numbers come from the API or
+// the cached studies in results/ — nothing is computed here.
+
 import { useEffect, useState } from 'react';
 import { ArrowRight, FlaskConical, Gauge, Play } from 'lucide-react';
 import { api } from '../api/client';
